@@ -43,8 +43,9 @@ Jetpack Compose) над веб-версией fain по адресу
 | Файл | Что внутри |
 |---|---|
 | `app/src/main/java/cc/liqs/fain/MainActivity.kt` (318 строк) | Единственная Activity. `FainWeb` — WebView + кастомный pull-to-refresh + JS-бридж темы + `BackHandler`. Системные бары красятся по яркости фона (`luminance() > 0.5f`). |
-| `app/src/main/java/cc/liqs/fain/ui/UpdateChecker.kt` (283 строки) | Объект `UpdateChecker`: проверка обновлений, скачивание APK, установка + `UpdateInfo`. Публичный API: `checkForUpdates / isNewerVersion / getAppVersion / downloadApk / canInstallPackages / installApk`. Сетевой код — только здесь. |
-| `app/src/main/java/cc/liqs/fain/ui/UpdateDialog.kt` (700 строк) | Только UI: `UpdateDialog`, его layout, `TermButton`, превью и форматирующие хелперы (`internal fun formatFileSize/formatProgressBar/cleanReleaseNotes` — покрыты `UpdateFormattingTest`). |
+| `app/src/main/java/cc/liqs/fain/ui/UpdateChecker.kt` (310 строк) | Объект `UpdateChecker`: проверка обновлений, скачивание APK, установка + `UpdateInfo`. Публичный API: `checkForUpdates / extractChangelog / isNewerVersion / getAppVersion / downloadApk / canInstallPackages / installApk`. Сетевой код — только здесь. |
+| `app/src/main/java/cc/liqs/fain/ui/UpdateDialog.kt` (707 строк) | Только UI: `UpdateDialog`, его layout, `TermButton`, превью и форматирующие хелперы (`internal fun formatFileSize/formatProgressBar/cleanReleaseNotes` — покрыты `UpdateFormattingTest`). |
+| `CHANGELOG.md` | Список изменений по версиям (русский). Workflow подставляет секцию текущего тега в описание GitHub-релиза, приложение показывает её в диалоге обновления (см. инвариант 8). |
 | `app/src/main/java/cc/liqs/fain/ui/theme/Theme.kt` | `FainTheme`: только `background`/`surface` перекрашиваются в цвет от веба. |
 | `…/ui/theme/Type.kt` | Задан только `bodyLarge`. |
 | `app/src/main/AndroidManifest.xml` | Разрешения `INTERNET`, `REQUEST_INSTALL_PACKAGES`; `FileProvider` с authority `${applicationId}.fileprovider`. |
@@ -67,7 +68,7 @@ Jetpack Compose) над веб-версией fain по адресу
   состояние — `remember`/`mutableStateOf` прямо в композables.
   Не вводите тяжёлую архитектуру без явной задачи.
 - `minSdk = 24`, `targetSdk/compileSdk = 37`
-  (`app/build.gradle.kts:8-17`). Текущая версия: `versionName "0.5.1"`, `versionCode 6`.
+  (`app/build.gradle.kts:8-17`). Текущая версия: `versionName "0.5.2"`, `versionCode 7`.
 - `kotlin.code.style=official` (`gradle.properties`), линтера/ktlint в проекте нет.
 
 ## Сборка, тесты, запуск
@@ -91,14 +92,14 @@ Jetpack Compose) над веб-версией fain по адресу
 
 ## Критичные инварианты (не ломать)
 
-1. **Версионная связка в четырёх местах.** Тег git `v0.5.1` ↔ `versionName "0.5.1"`
+1. **Версионная связка в четырёх местах.** Тег git `v0.5.2` ↔ `versionName "0.5.2"`
    ↔ `versionCode` (растёт на каждый релиз) ↔ имя APK `fain-<тег>.apk`,
    которое генерирует CI (`.github/workflows/release.yml:39`).
    В приложении fallback-URL собирается по той же схеме —
    `UpdateChecker.kt:71` и `:105`. Переименуете APK в workflow —
    сломаете внутриприложенное обновление для всех пользователей.
    Тег без `v` или `versionName`, не совпадающий с тегом, = обновление не найдётся
-   (`isNewerVersion` отрезает префикс `v`, `UpdateChecker.kt:120-135`).
+   (`isNewerVersion` отрезает префикс `v`, `UpdateChecker.kt:147-162`).
 2. **Проверка обновлений — только репозиторий `lqsaf/fain-app`.**
    Основной путь — GitHub API `repos/lqsaf/fain-app/releases/latest`
    (`UpdateChecker.kt:28`), fallback — редирект с `…/releases/latest`
@@ -108,12 +109,12 @@ Jetpack Compose) над веб-версией fain по адресу
    методы `@JavascriptInterface` и `androidx.startup.**`. Без них релизная
    сборка убьёт JS-бридж темы, а debug будет работать — баг виден только в релизе.
 4. **FileProvider**: authority `${applicationId}.fileprovider` в манифесте,
-   `installApk` (`UpdateChecker.kt:266-283`) и `res/xml/file_paths.xml`
+   `installApk` (`UpdateChecker.kt:293-310`) и `res/xml/file_paths.xml`
    должны оставаться согласованными; пути ограничены `cacheDir/updates/`,
    куда и качается APK (`UpdateDialog.kt:78`).
 5. **Скачивание APK идёт вручную через редиректы** (`instanceFollowRedirects=false`,
    до 8 редиректов GitHub → S3, запись в `.tmp` и переименование,
-   `UpdateChecker.kt:149-248`). Если за 8 редиректов не пришёл HTTP 200 —
+   `UpdateChecker.kt:176-275`). Если за 8 редиректов не пришёл HTTP 200 —
    это ошибка, а не «скачанный» файл. Не «упрощайте» до одного запроса.
 6. **Порог светлой темы `luminance() > 0.5f`** используется в трёх местах
    (`MainActivity.kt:79`, дефолт в `Theme.kt:21`, `UpdateDialog.kt:199`).
@@ -122,10 +123,22 @@ Jetpack Compose) над веб-версией fain по адресу
    (`MainActivity.kt:231-232`, `@SuppressLint` на функции). Нет
    `shouldOverrideUrlLoading` — все ссылки остаются внутри WebView,
    это текущее поведение, а не баг.
+8. **Формат release notes — контракт workflow ↔ приложение.** Workflow
+   собирает шапку (логотип fain + VirusTotal-бейдж с SHA-256), ниже —
+   `## Что изменилось в <тег>` и секцию `CHANGELOG.md` для этого тега
+   между маркерами `<!-- changelog:start -->` / `<!-- changelog:end -->`.
+   Приложение (`UpdateChecker.extractChangelog`, `UpdateChecker.kt:130-145`)
+   достаёт только эту секцию и показывает в диалоге; шапка с бейджами
+   в диалог не попадает. Не переименовывайте маркеры, заголовок секции
+   или формат заголовков `## vX.Y.Z` в CHANGELOG.md без синхронной правки
+   приложения и workflow. Нет секции для тега — в релиз попадёт заглушка,
+   а диалог обновления честно покажет версию без списка изменений.
 
 ## Релизный процесс
 
-1. Бампнуть `versionCode` (+1) и `versionName` в `app/build.gradle.kts:16-17`.
+1. Бампнуть `versionCode` (+1) и `versionName` в `app/build.gradle.kts:16-17`
+   и добавить секцию `## vX.Y.Z — дата` со списком изменений в `CHANGELOG.md`
+   (без неё в релиз и диалог обновления попадёт только заглушка).
 2. Закоммитить («Bump app version to X.Y» — принятый стиль коммитов:
    короткий английский imperative, один коммит = одна мысль).
 3. Поставить тег `vX.Y` точно равный `versionName` с префиксом `v` и запушить тег.
