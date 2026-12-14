@@ -11,8 +11,3 @@
 -keep class * implements androidx.startup.Initializer {
     public <init>();
 }
-
-# Keep JavaScript Interface methods for WebView
--keepclassmembers class * {
-    @android.webkit.JavascriptInterface <methods>;
-}

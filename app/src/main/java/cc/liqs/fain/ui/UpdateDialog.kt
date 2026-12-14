@@ -44,6 +44,8 @@ import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
+import cc.liqs.fain.data.model.FainLanguage
+import cc.liqs.fain.data.model.UserSettings
 import cc.liqs.fain.ui.theme.FainTheme
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -625,7 +627,7 @@ internal fun cleanReleaseNotes(notes: String): String {
 @Preview(name = "Dark Theme", showBackground = true, backgroundColor = 0xFF000000)
 @Composable
 private fun UpdateDialogPreviewDark() {
-    FainTheme(customBackground = Color.Black) {
+    FainTheme(settings = UserSettings(language = FainLanguage.RU, theme = cc.liqs.fain.data.model.FainTheme.DARK)) {
         UpdateDialogLayout(
             updateInfo = UpdateInfo(
                 latestVersion = "v0.5",
@@ -653,7 +655,7 @@ private fun UpdateDialogPreviewDark() {
 @Preview(name = "Dark Theme Downloading", showBackground = true, backgroundColor = 0xFF000000)
 @Composable
 private fun UpdateDialogPreviewDownloading() {
-    FainTheme(customBackground = Color.Black) {
+    FainTheme(settings = UserSettings(language = FainLanguage.RU, theme = cc.liqs.fain.data.model.FainTheme.DARK)) {
         UpdateDialogLayout(
             updateInfo = UpdateInfo(
                 latestVersion = "v0.5",
@@ -681,7 +683,7 @@ private fun UpdateDialogPreviewDownloading() {
 @Preview(name = "Light Theme", showBackground = true, backgroundColor = 0xFFF4F4F0)
 @Composable
 private fun UpdateDialogPreviewLight() {
-    FainTheme(customBackground = Color(0xFFF4F4F0)) {
+    FainTheme(settings = UserSettings(language = FainLanguage.RU, theme = cc.liqs.fain.data.model.FainTheme.LIGHT)) {
         UpdateDialogLayout(
             updateInfo = UpdateInfo(
                 latestVersion = "v0.5",
