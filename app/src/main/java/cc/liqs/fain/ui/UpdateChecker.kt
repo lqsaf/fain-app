@@ -26,6 +26,7 @@ data class UpdateInfo(
 
 object UpdateChecker {
     private const val GITHUB_RELEASES_API = "https://api.github.com/repos/lqsaf/fain-app/releases/latest"
+    private const val ATOM_FEED_URL = "https://github.com/lqsaf/fain-app/releases.atom"
     const val GITHUB_RELEASES_WEB = "https://github.com/lqsaf/fain-app/releases"
 
     suspend fun checkForUpdates(currentVersion: String): UpdateInfo? = withContext(Dispatchers.IO) {
@@ -107,7 +108,7 @@ object UpdateChecker {
                         latestVersion = tagName,
                         releaseUrl = redirectUrl,
                         downloadUrl = directApkUrl,
-                        releaseNotes = null,
+                        releaseNotes = fetchReleaseNotesFromAtom(tagName),
                     )
                 }
             }
@@ -116,6 +117,76 @@ object UpdateChecker {
         }
         return null
     }
+
+    /**
+     * Fallback без GitHub API (у анонимного API жёсткий рейтлимит):
+     * atom-фид релизов содержит отрендеренный HTML описания, из которого
+     * достаётся секция списка изменений.
+     */
+    private fun fetchReleaseNotesFromAtom(tagName: String): String? {
+        try {
+            val url = URL(ATOM_FEED_URL)
+            val connection = (url.openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = 6000
+                readTimeout = 6000
+                setRequestProperty("User-Agent", "FainApp")
+            }
+            if (connection.responseCode != HttpURLConnection.HTTP_OK) {
+                connection.disconnect()
+                return null
+            }
+            val xml = connection.inputStream.bufferedReader().use { it.readText() }
+            connection.disconnect()
+
+            val entries = Regex("<entry>([\\s\\S]*?)</entry>").findAll(xml)
+            for (entry in entries) {
+                val block = entry.groupValues[1]
+                val title = Regex("<title>([\\s\\S]*?)</title>").find(block)
+                    ?.groupValues?.get(1)?.trim() ?: continue
+                if (title != tagName) continue
+                val content = Regex("<content[^>]*>([\\s\\S]*?)</content>").find(block)
+                    ?.groupValues?.get(1) ?: return null
+                return extractChangelogFromRenderedHtml(unescapeXml(content))
+            }
+        } catch (e: Exception) {
+            Log.e("UpdateChecker", "Error fetching release notes from atom", e)
+        }
+        return null
+    }
+
+    /** GitHub отдаёт описание уже отрендеренным HTML, без комментариев-маркеров. */
+    fun extractChangelogFromRenderedHtml(html: String): String? {
+        val headingIndex = html.indexOf("Что изменилось")
+        if (headingIndex < 0) return null
+
+        val afterHeading = html.substring(headingIndex)
+        val content = afterHeading.substringAfter("</h2>", afterHeading)
+        val nextHeading = Regex("<h2[^>]*>", RegexOption.IGNORE_CASE).find(content)?.range?.first
+        val section = if (nextHeading != null) content.substring(0, nextHeading) else content
+        return renderedHtmlToText(section).ifBlank { null }
+    }
+
+    private fun renderedHtmlToText(html: String): String {
+        val withBreaks = html
+            .replace(Regex("<li[^>]*>", RegexOption.IGNORE_CASE), "\n- ")
+            .replace(Regex("</(p|h[1-6]|li|ul|ol|div|blockquote)>", RegexOption.IGNORE_CASE), "\n")
+            .replace(Regex("<br\\s*/?>", RegexOption.IGNORE_CASE), "\n")
+        val plain = unescapeXml(withBreaks.replace(Regex("<[^>]*>"), ""))
+        return plain.lines()
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .joinToString("\n")
+            .trim()
+    }
+
+    private fun unescapeXml(text: String): String = text
+        .replace("&lt;", "<")
+        .replace("&gt;", ">")
+        .replace("&quot;", "\"")
+        .replace("&#39;", "'")
+        .replace("&apos;", "'")
+        .replace("&amp;", "&")
 
     /**
      * Достаёт только список изменений из тела GitHub-релиза.

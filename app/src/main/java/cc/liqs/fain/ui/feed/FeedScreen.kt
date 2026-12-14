@@ -54,6 +54,7 @@ import cc.liqs.fain.ui.components.FeedFooter
 import cc.liqs.fain.ui.components.FeedHeader
 import cc.liqs.fain.ui.components.NewsCard
 import cc.liqs.fain.ui.components.StatusLine
+import cc.liqs.fain.ui.notifications.NewsNotifier
 import cc.liqs.fain.ui.theme.LocalFainColors
 import cc.liqs.fain.ui.theme.LocalFainStrings
 import androidx.lifecycle.Lifecycle
@@ -115,6 +116,12 @@ fun FeedScreen(
                 viewModel.pollForUpdates()
             }
         }
+    }
+
+    // Уведомления о новых новостях, найденных автоопросом.
+    val notifier = remember(context) { NewsNotifier(context.applicationContext) }
+    LaunchedEffect(viewModel) {
+        viewModel.newItems.collect { items -> notifier.notifyNewItems(items) }
     }
 
     fun openUrl(url: String) {

@@ -6,8 +6,12 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import cc.liqs.fain.data.NewsRepository
 import cc.liqs.fain.data.model.NewsItem
+import cc.liqs.fain.domain.newUnreadItems
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -27,6 +31,11 @@ class FeedViewModel(private val repository: NewsRepository) : ViewModel() {
     val state: StateFlow<UiState> = _state.asStateFlow()
 
     private val syncMutex = Mutex()
+
+    /** Новые непрочитанные новости после первичной синхронизации (для уведомлений). */
+    private val _newItems = MutableSharedFlow<List<NewsItem>>(extraBufferCapacity = 1)
+    val newItems: SharedFlow<List<NewsItem>> = _newItems.asSharedFlow()
+    private var initialSyncDone = false
 
     init {
         viewModelScope.launch { sync(showInitialStatus = true) }
@@ -55,6 +64,13 @@ class FeedViewModel(private val repository: NewsRepository) : ViewModel() {
         if (!syncMutex.tryLock()) return
         try {
             repository.refresh().onSuccess { sync ->
+                val previous = _state.value
+                val newOnes = if (initialSyncDone) {
+                    newUnreadItems(previous.items.mapTo(HashSet()) { it.id }, sync.items, previous.readIds)
+                } else {
+                    emptyList()
+                }
+                initialSyncDone = true
                 _state.update { current ->
                     if (sync.items == current.items && sync.lastUpdated == current.lastUpdated) {
                         current
@@ -67,6 +83,7 @@ class FeedViewModel(private val repository: NewsRepository) : ViewModel() {
                         )
                     }
                 }
+                if (newOnes.isNotEmpty()) _newItems.tryEmit(newOnes)
             }
         } finally {
             syncMutex.unlock()
@@ -81,6 +98,7 @@ class FeedViewModel(private val repository: NewsRepository) : ViewModel() {
             _state.update { current ->
                 result.fold(
                     onSuccess = { sync ->
+                        initialSyncDone = true
                         current.copy(
                             items = sync.items,
                             lastUpdated = sync.lastUpdated,

@@ -1,6 +1,7 @@
 package cc.liqs.fain.data.model
 
 import java.util.Locale
+import kotlin.math.roundToInt
 
 enum class FainTheme(val storageValue: String) {
     DARK("dark"),
@@ -105,10 +106,22 @@ data class UserSettings(
         const val MIN_UI_SCALE = 0.8f
         const val MAX_UI_SCALE = 1.4f
         const val UI_SCALE_STEP = 0.05f
+        const val UI_SCALE_STEPS = 11 // 12 интервалов по 5%
         const val DEFAULT_UI_SCALE = 1f
 
-        fun sanitizeUiScale(value: Float): Float =
-            value.coerceIn(MIN_UI_SCALE, MAX_UI_SCALE)
+        /** Привязка к сетке 80..140 с шагом 5% (защита от float-дрейфа). */
+        fun sanitizeUiScale(value: Float): Float {
+            val clamped = value.coerceIn(MIN_UI_SCALE, MAX_UI_SCALE)
+            val index = ((clamped - MIN_UI_SCALE) / UI_SCALE_STEP).roundToInt()
+            return (MIN_UI_SCALE + index * UI_SCALE_STEP).coerceIn(MIN_UI_SCALE, MAX_UI_SCALE)
+        }
+
+        /** Точный процент для подписи: всегда кратен 5. */
+        fun uiScalePercent(value: Float): Int {
+            val clamped = value.coerceIn(MIN_UI_SCALE, MAX_UI_SCALE)
+            val index = ((clamped - MIN_UI_SCALE) / UI_SCALE_STEP).roundToInt()
+            return 80 + index * 5
+        }
 
         fun defaults(systemLanguage: FainLanguage): UserSettings = UserSettings(language = systemLanguage)
     }
