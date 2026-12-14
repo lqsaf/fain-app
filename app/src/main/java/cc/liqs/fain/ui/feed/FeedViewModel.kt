@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
 
 class FeedViewModel(private val repository: NewsRepository) : ViewModel() {
 
@@ -19,15 +20,16 @@ class FeedViewModel(private val repository: NewsRepository) : ViewModel() {
         val readIds: Map<String, Long> = emptyMap(),
         val lastUpdated: String? = null,
         val syncing: Boolean = true,
-        val refreshing: Boolean = false,
         val error: Boolean = false,
     )
 
     private val _state = MutableStateFlow(loadInitial())
     val state: StateFlow<UiState> = _state.asStateFlow()
 
+    private val syncMutex = Mutex()
+
     init {
-        refresh(userInitiated = false)
+        viewModelScope.launch { sync(showInitialStatus = true) }
     }
 
     private fun loadInitial(): UiState {
@@ -40,9 +42,41 @@ class FeedViewModel(private val repository: NewsRepository) : ViewModel() {
         )
     }
 
-    fun refresh(userInitiated: Boolean = true) {
-        viewModelScope.launch {
-            _state.update { it.copy(syncing = true, refreshing = it.refreshing || userInitiated) }
+    /** Ручная синхронизация (старт приложения): с индикацией состояния. */
+    fun refresh() {
+        viewModelScope.launch { sync(showInitialStatus = true) }
+    }
+
+    /**
+     * Тихый опрос раз в 10 секунд: без индикаторов и без ошибок.
+     * Если ничего не изменилось, состояние не трогаем.
+     */
+    suspend fun pollForUpdates() {
+        if (!syncMutex.tryLock()) return
+        try {
+            repository.refresh().onSuccess { sync ->
+                _state.update { current ->
+                    if (sync.items == current.items && sync.lastUpdated == current.lastUpdated) {
+                        current
+                    } else {
+                        current.copy(
+                            items = sync.items,
+                            lastUpdated = sync.lastUpdated,
+                            readIds = repository.readIdsNow(),
+                            error = false,
+                        )
+                    }
+                }
+            }
+        } finally {
+            syncMutex.unlock()
+        }
+    }
+
+    private suspend fun sync(showInitialStatus: Boolean) {
+        if (!syncMutex.tryLock()) return
+        try {
+            if (showInitialStatus) _state.update { it.copy(syncing = true) }
             val result = repository.refresh()
             _state.update { current ->
                 result.fold(
@@ -52,15 +86,16 @@ class FeedViewModel(private val repository: NewsRepository) : ViewModel() {
                             lastUpdated = sync.lastUpdated,
                             readIds = repository.readIdsNow(),
                             syncing = false,
-                            refreshing = false,
                             error = false,
                         )
                     },
                     onFailure = {
-                        current.copy(syncing = false, refreshing = false, error = true)
+                        current.copy(syncing = false, error = true)
                     },
                 )
             }
+        } finally {
+            syncMutex.unlock()
         }
     }
 
@@ -70,6 +105,8 @@ class FeedViewModel(private val repository: NewsRepository) : ViewModel() {
     }
 
     companion object {
+        const val POLL_INTERVAL_MS = 10_000L
+
         fun factory(repository: NewsRepository) = viewModelFactory {
             initializer { FeedViewModel(repository) }
         }

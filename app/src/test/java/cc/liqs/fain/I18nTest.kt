@@ -25,7 +25,7 @@ class I18nTest {
                 settings.languageSection, settings.otherSection, settings.asciiLabel,
                 settings.asciiOn, settings.asciiOff, settings.customColorsLabel,
                 settings.customColorsHint, settings.applyColors, settings.resetColors,
-                settings.savedToast, strings.time.justNow,
+                settings.savedToast, settings.paletteTitle, strings.time.justNow,
             ).forEach { value ->
                 assertTrue("[$language] пустая строка", value.isNotBlank())
             }

@@ -3,11 +3,6 @@ package cc.liqs.fain.ui.feed
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
@@ -27,8 +22,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
-import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -40,7 +33,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -61,6 +53,10 @@ import cc.liqs.fain.ui.components.NewsCard
 import cc.liqs.fain.ui.components.StatusLine
 import cc.liqs.fain.ui.theme.LocalFainColors
 import cc.liqs.fain.ui.theme.LocalFainStrings
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlin.math.abs
 
@@ -76,7 +72,6 @@ fun FeedScreen(
     val context = LocalContext.current
     val state by viewModel.state.collectAsState()
     val listState = rememberLazyListState()
-    val pullState = rememberPullToRefreshState()
     var panelVisible by remember { mutableStateOf(true) }
     var openAnalysisIds by rememberSaveable { mutableStateOf(setOf<String>()) }
 
@@ -84,14 +79,6 @@ fun FeedScreen(
     val groups = remember(state.items, state.readIds, now) {
         TimeBuckets.groupUnread(state.items, state.readIds, now)
     }
-
-    val spinTransition = rememberInfiniteTransition(label = "refreshSpin")
-    val spinAngle by spinTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(tween(800, easing = LinearEasing)),
-        label = "spinAngle",
-    )
 
     val density = LocalDensity.current
     LaunchedEffect(listState, density) {
@@ -113,6 +100,19 @@ fun FeedScreen(
         }
     }
 
+    // Автообновление: тихо опрашиваем ленту раз в 10 секунд, пока экран
+    // активен. Новые новости просто появляются в списке без индикаторов.
+    val lifecycleOwner = context as? LifecycleOwner
+    LaunchedEffect(lifecycleOwner, viewModel) {
+        if (lifecycleOwner == null) return@LaunchedEffect
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                delay(FeedViewModel.POLL_INTERVAL_MS)
+                viewModel.pollForUpdates()
+            }
+        }
+    }
+
     fun openUrl(url: String) {
         try {
             context.startActivity(
@@ -127,112 +127,87 @@ fun FeedScreen(
     Box(modifier = modifier.fillMaxSize().background(colors.background)) {
         AsciiWavesOverlay(enabled = settings.asciiWaves)
 
-        PullToRefreshBox(
-            isRefreshing = state.refreshing,
-            onRefresh = { viewModel.refresh(userInitiated = true) },
-            state = pullState,
+        LazyColumn(
+            state = listState,
             modifier = Modifier.fillMaxSize(),
-            indicator = {
-                // Индикатор живёт за верхней кромкой и выезжает вниз по мере
-                // натяжения; в покое полностью скрыт, при обновлении крутится.
-                val fraction = if (state.refreshing) 1f else pullState.distanceFraction.coerceIn(0f, 1f)
-                Icon(
-                    painter = painterResource(R.drawable.fain_logo),
-                    contentDescription = null,
-                    tint = colors.textMain,
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .size(42.dp)
-                        .graphicsLayer {
-                            translationY = (fraction * 64.dp.toPx()) - 52.dp.toPx()
-                            alpha = fraction
-                            rotationZ = if (state.refreshing) spinAngle else fraction * 180f
-                        },
-                )
-            },
+            contentPadding = PaddingValues(top = 64.dp, bottom = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(top = 64.dp, bottom = 8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                item(key = "header") {
-                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-                        FeedHeader(Modifier.widthIn(max = 680.dp).padding(horizontal = 20.dp))
+            item(key = "header") {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                    FeedHeader(Modifier.widthIn(max = 680.dp).padding(horizontal = 20.dp))
+                }
+            }
+
+            if (state.items.isEmpty()) {
+                item(key = "status") {
+                    StatusLine(
+                        text = if (state.syncing) strings.syncing else strings.emptyFeed,
+                        modifier = Modifier.widthIn(max = 680.dp).padding(horizontal = 20.dp),
+                    )
+                }
+            } else {
+                groups.forEach { (bucket, bucketItems) ->
+                    item(key = "divider_${bucket}") {
+                        Text(
+                            text = strings.bucketLabel(bucket),
+                            color = colors.textDim,
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 12.sp,
+                            letterSpacing = 2.sp,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .widthIn(max = 680.dp)
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp, vertical = 0.dp)
+                                .padding(top = 34.dp, bottom = 24.dp),
+                        )
+                    }
+                    items(bucketItems, key = { it.id }) { item ->
+                        NewsCard(
+                            item = item,
+                            strings = strings,
+                            analysisOpen = item.id in openAnalysisIds,
+                            onToggleAnalysis = {
+                                openAnalysisIds = if (item.id in openAnalysisIds) {
+                                    openAnalysisIds - item.id
+                                } else {
+                                    openAnalysisIds + item.id
+                                }
+                            },
+                            onMarkRead = { viewModel.markRead(item.id) },
+                            onOpenSource = { openUrl(item.url) },
+                            modifier = Modifier
+                                .widthIn(max = 680.dp)
+                                .padding(horizontal = 20.dp)
+                                .animateItem(),
+                        )
                     }
                 }
 
-                if (state.items.isEmpty()) {
-                    item(key = "status") {
+                if (groups.isEmpty()) {
+                    item(key = "all_read") {
                         StatusLine(
-                            text = if (state.syncing) strings.syncing else strings.emptyFeed,
+                            text = strings.allRead,
                             modifier = Modifier.widthIn(max = 680.dp).padding(horizontal = 20.dp),
                         )
-                    }
-                } else {
-                    groups.forEach { (bucket, bucketItems) ->
-                        item(key = "divider_${bucket}") {
-                            Text(
-                                text = strings.bucketLabel(bucket),
-                                color = colors.textDim,
-                                fontFamily = FontFamily.Monospace,
-                                fontSize = 12.sp,
-                                letterSpacing = 2.sp,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier
-                                    .widthIn(max = 680.dp)
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 20.dp, vertical = 0.dp)
-                                    .padding(top = 34.dp, bottom = 24.dp),
-                            )
-                        }
-                        items(bucketItems, key = { it.id }) { item ->
-                            NewsCard(
-                                item = item,
-                                strings = strings,
-                                analysisOpen = item.id in openAnalysisIds,
-                                onToggleAnalysis = {
-                                    openAnalysisIds = if (item.id in openAnalysisIds) {
-                                        openAnalysisIds - item.id
-                                    } else {
-                                        openAnalysisIds + item.id
-                                    }
-                                },
-                                onMarkRead = { viewModel.markRead(item.id) },
-                                onOpenSource = { openUrl(item.url) },
-                                modifier = Modifier
-                                    .widthIn(max = 680.dp)
-                                    .padding(horizontal = 20.dp)
-                                    .animateItem(),
-                            )
-                        }
-                    }
-
-                    if (groups.isEmpty()) {
-                        item(key = "all_read") {
-                            StatusLine(
-                                text = strings.allRead,
-                                modifier = Modifier.widthIn(max = 680.dp).padding(horizontal = 20.dp),
-                            )
-                        }
                     }
                 }
+            }
 
-                item(key = "footer") {
-                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-                        FeedFooter(
-                            updatedLabel = strings.updated,
-                            updatedText = RelativeTime.format(
-                                isoDate = state.lastUpdated,
-                                now = System.currentTimeMillis(),
-                                language = settings.language,
-                                forms = strings.time,
-                            ),
-                            onOpenGithub = { openUrl(GITHUB_URL) },
-                            modifier = Modifier.widthIn(max = 680.dp).padding(horizontal = 20.dp),
-                        )
-                    }
+            item(key = "footer") {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                    FeedFooter(
+                        updatedLabel = strings.updated,
+                        updatedText = RelativeTime.format(
+                            isoDate = state.lastUpdated,
+                            now = System.currentTimeMillis(),
+                            language = settings.language,
+                            forms = strings.time,
+                        ),
+                        onOpenGithub = { openUrl(GITHUB_URL) },
+                        modifier = Modifier.widthIn(max = 680.dp).padding(horizontal = 20.dp),
+                    )
                 }
             }
         }
