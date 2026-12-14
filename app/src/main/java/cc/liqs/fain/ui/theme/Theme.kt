@@ -19,7 +19,6 @@ private val LightColorScheme = lightColorScheme(
 fun FainTheme(
     customBackground: Color = Color.Black,
     darkTheme: Boolean = customBackground.luminance() <= 0.5f,
-    dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
     val baseScheme = if (darkTheme) DarkColorScheme else LightColorScheme
