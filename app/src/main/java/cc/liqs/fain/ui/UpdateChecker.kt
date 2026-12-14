@@ -7,7 +7,9 @@ import android.provider.Settings
 import android.util.Log
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.File
@@ -140,8 +142,8 @@ object UpdateChecker {
                 @Suppress("DEPRECATION")
                 context.packageManager.getPackageInfo(context.packageName, 0)
             }
-            packageInfo.versionName ?: "0.4"
-        }.getOrNull() ?: "0.4"
+            packageInfo.versionName ?: "0.0"
+        }.getOrNull() ?: "0.0"
     }
 
     suspend fun downloadApk(
@@ -152,19 +154,20 @@ object UpdateChecker {
         var currentUrl = downloadUrl
         var redirects = 0
         val maxRedirects = 8
+        var connection: HttpURLConnection? = null
+        val tempFile = File(destinationFile.parentFile, "${destinationFile.name}.tmp")
 
         try {
             destinationFile.parentFile?.mkdirs()
             if (destinationFile.exists()) {
                 destinationFile.delete()
             }
-            val tempFile = File(destinationFile.parentFile, "${destinationFile.name}.tmp")
             if (tempFile.exists()) {
                 tempFile.delete()
             }
 
-            var connection: HttpURLConnection? = null
-            while (redirects < maxRedirects) {
+            var reachedOk = false
+            while (redirects < maxRedirects && !reachedOk) {
                 val url = URL(currentUrl)
                 connection = (url.openConnection() as HttpURLConnection).apply {
                     connectTimeout = 15000
@@ -173,25 +176,33 @@ object UpdateChecker {
                     setRequestProperty("User-Agent", "FainApp")
                     setRequestProperty("Accept", "application/octet-stream, */*")
                 }
-                val responseCode = connection.responseCode
-                if (responseCode in 300..399) {
-                    val newUrl = connection.getHeaderField("Location")
-                    connection.disconnect()
-                    if (newUrl.isNullOrBlank()) {
+                when (connection.responseCode) {
+                    in 300..399 -> {
+                        val newUrl = connection.getHeaderField("Location")
+                        connection.disconnect()
+                        connection = null
+                        if (newUrl.isNullOrBlank()) {
+                            return@withContext false
+                        }
+                        currentUrl = if (newUrl.startsWith("http://") || newUrl.startsWith("https://")) {
+                            newUrl
+                        } else {
+                            URL(url, newUrl).toString()
+                        }
+                        redirects++
+                    }
+                    HttpURLConnection.HTTP_OK -> reachedOk = true
+                    else -> {
+                        connection.disconnect()
+                        connection = null
                         return@withContext false
                     }
-                    currentUrl = if (newUrl.startsWith("http://") || newUrl.startsWith("https://")) {
-                        newUrl
-                    } else {
-                        URL(url, newUrl).toString()
-                    }
-                    redirects++
-                } else if (responseCode == HttpURLConnection.HTTP_OK) {
-                    break
-                } else {
-                    connection.disconnect()
-                    return@withContext false
                 }
+            }
+
+            if (!reachedOk) {
+                Log.w("UpdateChecker", "Too many redirects while downloading APK")
+                return@withContext false
             }
 
             val conn = connection ?: return@withContext false
@@ -204,6 +215,7 @@ object UpdateChecker {
                     var bytesRead: Int
                     var lastProgressUpdate = 0L
                     while (input.read(buffer).also { bytesRead = it } != -1) {
+                        ensureActive()
                         output.write(buffer, 0, bytesRead)
                         downloadedBytes += bytesRead
                         val now = System.currentTimeMillis()
@@ -215,7 +227,6 @@ object UpdateChecker {
                     output.flush()
                 }
             }
-            conn.disconnect()
 
             if (tempFile.renameTo(destinationFile)) {
                 true
@@ -224,9 +235,15 @@ object UpdateChecker {
                 tempFile.delete()
                 true
             }
+        } catch (e: CancellationException) {
+            tempFile.delete()
+            throw e
         } catch (e: Exception) {
             Log.e("UpdateChecker", "Download APK error", e)
+            tempFile.delete()
             false
+        } finally {
+            connection?.disconnect()
         }
     }
 
