@@ -28,6 +28,9 @@ class SettingsStore(
             theme = FainTheme.fromStorage(prefs.getString(KEY_THEME, null)),
             asciiWaves = prefs.getBoolean(KEY_ASCII, true),
             customColors = loadCustomColors(),
+            uiScale = UserSettings.sanitizeUiScale(
+                prefs.getFloat(KEY_UI_SCALE, UserSettings.DEFAULT_UI_SCALE)
+            ),
         )
     }
 
@@ -36,6 +39,7 @@ class SettingsStore(
             putString(KEY_LANGUAGE, settings.language.code)
             putString(KEY_THEME, settings.theme.storageValue)
             putBoolean(KEY_ASCII, settings.asciiWaves)
+            putFloat(KEY_UI_SCALE, UserSettings.sanitizeUiScale(settings.uiScale))
             writeCustomColors(this, settings.customColors)
         }
     }
@@ -77,6 +81,7 @@ class SettingsStore(
         private const val KEY_LANGUAGE = "language"
         private const val KEY_THEME = "theme"
         private const val KEY_ASCII = "ascii_waves"
+        private const val KEY_UI_SCALE = "ui_scale"
         private const val KEY_COLOR_PREFIX = "color_"
     }
 }

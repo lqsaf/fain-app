@@ -22,7 +22,7 @@ class I18nTest {
                 strings.emptyFeed, strings.updated, strings.aiAnalysis, strings.analysisUnavailable,
                 strings.clickToMarkRead, strings.source, settings.title, settings.backToFeed,
                 settings.langLabel, settings.themeLabel, settings.interfaceSection,
-                settings.languageSection, settings.asciiLabel,
+                settings.languageSection, settings.asciiLabel, settings.uiScaleLabel,
                 settings.asciiOn, settings.asciiOff, settings.customColorsLabel,
                 settings.customColorsHint, settings.applyColors, settings.resetColors,
                 settings.savedToast, settings.paletteTitle, settings.pickerDone,

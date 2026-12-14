@@ -63,14 +63,17 @@ import cc.liqs.fain.data.model.CustomColors
 import cc.liqs.fain.data.model.FainLanguage
 import cc.liqs.fain.data.model.FainTheme
 import cc.liqs.fain.data.model.HexColor
+import cc.liqs.fain.data.model.UserSettings
 import cc.liqs.fain.domain.HsvColor
 import cc.liqs.fain.ui.components.TermButton
 import cc.liqs.fain.ui.components.TermCombobox
+import cc.liqs.fain.ui.components.TermSlider
 import cc.liqs.fain.ui.i18n.SettingsStrings
 import cc.liqs.fain.ui.theme.LocalFainColors
 import cc.liqs.fain.ui.theme.LocalFainStrings
 import kotlinx.coroutines.delay
 import java.util.Locale
+import kotlin.math.roundToInt
 
 private const val WIDE_SCREEN_DP = 1120
 
@@ -120,6 +123,11 @@ fun SettingsScreen(
                                 onSelect = { enabled -> settingsViewModel.update { it.copy(asciiWaves = enabled) } },
                             )
                         }
+                        UiScaleSetting(
+                            label = sectionStrings.uiScaleLabel,
+                            scale = settings.uiScale,
+                            onScaleChange = { scale -> settingsViewModel.update { it.copy(uiScale = scale) } },
+                        )
                         CustomColorsEditor(
                             custom = settings.customColors,
                             strings = sectionStrings,
@@ -192,6 +200,42 @@ private fun SettingsSection(
         )
         content()
         HorizontalDivider(color = colors.borderSubtle, modifier = Modifier.padding(top = 8.dp))
+    }
+}
+
+@Composable
+private fun UiScaleSetting(
+    label: String,
+    scale: Float,
+    onScaleChange: (Float) -> Unit,
+) {
+    val colors = LocalFainColors.current
+    Column(modifier = Modifier.fillMaxWidth().padding(bottom = 18.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = label,
+                color = colors.textDim,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 12.sp,
+                letterSpacing = 1.5.sp,
+            )
+            Text(
+                text = "${(scale * 100).roundToInt()}%",
+                color = colors.textMain,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 13.sp,
+            )
+        }
+        TermSlider(
+            value = scale,
+            onValueChange = onScaleChange,
+            valueRange = UserSettings.MIN_UI_SCALE..UserSettings.MAX_UI_SCALE,
+            steps = ((UserSettings.MAX_UI_SCALE - UserSettings.MIN_UI_SCALE) / UserSettings.UI_SCALE_STEP).toInt() - 1,
+        )
     }
 }
 

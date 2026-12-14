@@ -77,7 +77,7 @@ single-activity) с лентой AI-новостей в терминальном
 | `FainServices.kt` | Ручной Service Locator: `SettingsStore`, `NewsRepository`. |
 | `data/model/NewsModels.kt` | `NewsItem`, `NewsFeed`, `CachedFeed`, lenient-сериализатор id. |
 | `data/model/UserSettings.kt` | `UserSettings`, `FainTheme`, `FainLanguage`, `CustomColors`, `HexColor`. |
-| `data/local/SettingsStore.kt` | SharedPreferences: тема, язык, ASCII, пользовательские цвета. |
+| `data/local/SettingsStore.kt` | SharedPreferences: тема, язык, ASCII, масштаб интерфейса, пользовательские цвета. |
 | `data/local/ReadIdsStore.kt` | Прочитанные id с TTL 30 дней. |
 | `data/local/NewsCacheStore.kt` | JSON-файл кэша ленты в `filesDir` (atomic write). |
 | `data/remote/NewsApi.kt` | `HttpURLConnection`: GET news.json, таймауты, ручные редиректы. |
@@ -89,7 +89,7 @@ single-activity) с лентой AI-новостей в терминальном
 | `domain/AsciiWaves.kt` | Математика боковых ASCII-синусоид (чистая, тестируемая). |
 | `domain/IsoTime.kt` | ISO-8601 → millis без java.time (minSdk 24), строгий разбор. |
 | `ui/i18n/Strings.kt` | Полные словари ru/en/zh (порт `I18N` из веба). |
-| `ui/theme/{Color,Theme,Type}.kt` | 4 палитры по 11 токенов, `FainTheme` (CompositionLocal), моноширинная типографика. |
+| `ui/theme/{Color,Theme,Type}.kt` | 4 палитры по 11 токенов, `FainTheme` (CompositionLocal, масштаб через `LocalDensity`), моноширинная типографика. |
 | `ui/components/…` | `TermButton`, `TermCombobox` (стилизованное меню), `StatusLine`, `NewsCard`, `FeedHeader/Footer`, `AsciiWavesOverlay`. |
 | `ui/feed/{FeedScreen,FeedViewModel}.kt` | Лента и её состояние (кэш → сеть → merge) + тихий опрос раз в 10 секунд, пока экран активен. |
 | `ui/settings/{SettingsScreen,SettingsViewModel}.kt` | Настройки: несворачиваемые секции, тема, язык, ASCII (только на широких экранах), редактор цветов с HSV-палитрой. |
@@ -203,6 +203,9 @@ keystore, `local.properties` и содержимое секретов.
   в UI: неудачный опрос тихо игнорируется, показывается кэш.
 - Индикатора pull-to-refresh больше нет (удалён в v1.1.0): не возвращайте
   его без явной задачи.
+- Масштаб интерфейса (80–140%) реализован переопределением `LocalDensity`
+  внутри `FainTheme`: масштабируются и dp-размеры, и текст. Это влияет на
+  все экраны и диалоги; при проверке смотрите крайние значения.
 - Кэш и read ids чистятся по TTL 30 дней при каждом чтении.
 - Строки интерфейса по умолчанию не в `strings.xml` (там только
   `app_name`): i18n живёт в `ui/i18n/Strings.kt`, потому что словари
@@ -217,7 +220,10 @@ keystore, `local.properties` и содержимое секретов.
       пустая лента → «все новости прочитаны».
 - [ ] Группы времени и относительное время обновления корректны.
 - [ ] Переключение всех 4 тем и 3 языков, сохранение после перезапуска.
-- [ ] Редактор цветов: применить, сбросить, сохранение после перезапуска.
+- [ ] Редактор цветов: палитра (квадрат + ползунок оттенка + hex), применить,
+      сбросить, сохранение после перезапуска.
+- [ ] Ползунок масштаба интерфейса 80–140%: применяется сразу, сохраняется,
+      ничего не обрезается на крайних значениях.
 - [ ] Автообновление: новые новости появляются сами (опрос раз в 10 секунд,
       без индикаторов); в покое сверху ничего не висит.
 - [ ] Скрытие верхней панели при прокрутке, без полосы затемнения над контентом.

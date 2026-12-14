@@ -5,6 +5,7 @@ import cc.liqs.fain.data.model.CustomColors
 import cc.liqs.fain.data.model.FainLanguage
 import cc.liqs.fain.data.model.FainTheme
 import cc.liqs.fain.data.model.HexColor
+import cc.liqs.fain.data.model.UserSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -47,6 +48,13 @@ class UserSettingsTest {
     fun customColorsRoundTrip() {
         val colors = CustomColors(background = "#000000", analysisText = "#123456")
         assertEquals(colors, CustomColors.fromMap(colors.toMap()))
+    }
+
+    @Test
+    fun uiScaleIsClampedToRange() {
+        assertEquals(UserSettings.MIN_UI_SCALE, UserSettings.sanitizeUiScale(0.1f))
+        assertEquals(UserSettings.MAX_UI_SCALE, UserSettings.sanitizeUiScale(5f))
+        assertEquals(1.1f, UserSettings.sanitizeUiScale(1.1f))
     }
 
     @Test

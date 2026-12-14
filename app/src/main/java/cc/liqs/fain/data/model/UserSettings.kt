@@ -99,8 +99,17 @@ data class UserSettings(
     val theme: FainTheme = FainTheme.DARK,
     val asciiWaves: Boolean = true,
     val customColors: CustomColors = CustomColors(),
+    val uiScale: Float = DEFAULT_UI_SCALE,
 ) {
     companion object {
+        const val MIN_UI_SCALE = 0.8f
+        const val MAX_UI_SCALE = 1.4f
+        const val UI_SCALE_STEP = 0.05f
+        const val DEFAULT_UI_SCALE = 1f
+
+        fun sanitizeUiScale(value: Float): Float =
+            value.coerceIn(MIN_UI_SCALE, MAX_UI_SCALE)
+
         fun defaults(systemLanguage: FainLanguage): UserSettings = UserSettings(language = systemLanguage)
     }
 }
