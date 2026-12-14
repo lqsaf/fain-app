@@ -73,6 +73,39 @@ class UpdateCheckerTest {
     }
 
     @Test
+    fun testExtractChangelogFromRenderedHtml_atomFallback() {
+        val html = """
+            <div align="center"><img src="logo.svg" alt="fain logo"></div>
+            <p><a href="https://www.virustotal.com/gui/file/abc"><img src="badge"></a></p>
+            <h2>Что изменилось в v1.3.1</h2>
+            <h3>Исправления</h3>
+            <ul>
+            <li>Ползунок больше не сбрасывает палец</li>
+            <li>Уведомления о новых новостях</li>
+            </ul>
+            <h2>Совместимость</h2>
+            <p>Этот хвост не должен попасть в список изменений</p>
+        """.trimIndent()
+
+        assertEquals(
+            "Исправления\n- Ползунок больше не сбрасывает палец\n- Уведомления о новых новостях",
+            UpdateChecker.extractChangelogFromRenderedHtml(html)
+        )
+    }
+
+    @Test
+    fun testExtractChangelogFromRenderedHtml_unescapesEntities() {
+        val html = "<h2>Что изменилось</h2><p>AT&amp;T и &quot;кавычки&quot;</p>"
+        assertEquals("AT&T и \"кавычки\"", UpdateChecker.extractChangelogFromRenderedHtml(html))
+    }
+
+    @Test
+    fun testExtractChangelogFromRenderedHtml_withoutSectionReturnsNull() {
+        assertNull(UpdateChecker.extractChangelogFromRenderedHtml("<div>только шапка</div>"))
+        assertNull(UpdateChecker.extractChangelogFromRenderedHtml(""))
+    }
+
+    @Test
     fun testExtractChangelog_noChangelogSectionReturnsNull() {
         val body = """
             <div align="center">logo</div>

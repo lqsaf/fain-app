@@ -229,7 +229,7 @@ private fun UiScaleSetting(
                     letterSpacing = 1.5.sp,
                 )
                 Text(
-                    text = "${(scale * 100).roundToInt()}%",
+                    text = "${UserSettings.uiScalePercent(scale)}%",
                     color = colors.textMain,
                     fontFamily = FontFamily.Monospace,
                     fontSize = 13.sp,
@@ -239,7 +239,7 @@ private fun UiScaleSetting(
                 value = scale,
                 onValueChange = onScaleChange,
                 valueRange = UserSettings.MIN_UI_SCALE..UserSettings.MAX_UI_SCALE,
-                steps = ((UserSettings.MAX_UI_SCALE - UserSettings.MIN_UI_SCALE) / UserSettings.UI_SCALE_STEP).toInt() - 1,
+                steps = UserSettings.UI_SCALE_STEPS,
             )
         }
     }

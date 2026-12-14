@@ -1,9 +1,13 @@
 package cc.liqs.fain
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.graphics.Color as AndroidColor
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
@@ -17,15 +21,27 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import cc.liqs.fain.ui.UpdateChecker
 import cc.liqs.fain.ui.UpdateDialog
 import cc.liqs.fain.ui.UpdateInfo
+import cc.liqs.fain.ui.notifications.NewsNotifier
 import cc.liqs.fain.ui.settings.SettingsViewModel
 import cc.liqs.fain.ui.theme.FainTheme
 import cc.liqs.fain.ui.theme.LocalFainColors
 
 class MainActivity : ComponentActivity() {
+
+    private val notificationPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { /* отказ: уведомления тихо пропускаются */ }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val services = FainServices(this)
+
+        NewsNotifier(applicationContext).ensureChannel()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
 
         setContent {
             val settingsViewModel: SettingsViewModel =

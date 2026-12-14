@@ -58,6 +58,25 @@ class UserSettingsTest {
     }
 
     @Test
+    fun uiScaleSnapsToFivePercentGrid() {
+        assertEquals(1.0f, UserSettings.sanitizeUiScale(1.02f), 0.0001f)
+        assertEquals(0.95f, UserSettings.sanitizeUiScale(0.96f), 0.0001f)
+        assertEquals(1.05f, UserSettings.sanitizeUiScale(1.03f), 0.0001f)
+    }
+
+    @Test
+    fun uiScalePercentIsAlwaysExact() {
+        assertEquals(100, UserSettings.uiScalePercent(1f))
+        assertEquals(100, UserSettings.uiScalePercent(1.0199999f))
+        // Дрейф 1.02/0.96 привязывается к сетке: 102% и 96% невозможны.
+        assertEquals(100, UserSettings.uiScalePercent(1.02f))
+        assertEquals(95, UserSettings.uiScalePercent(0.96f))
+        assertEquals(105, UserSettings.uiScalePercent(1.05f))
+        assertEquals(80, UserSettings.uiScalePercent(0.1f))
+        assertEquals(140, UserSettings.uiScalePercent(5f))
+    }
+
+    @Test
     fun themeFallsBackToDarkForUnknownValue() {
         assertEquals(FainTheme.DARK, FainTheme.fromStorage(null))
         assertEquals(FainTheme.DARK, FainTheme.fromStorage("unknown"))

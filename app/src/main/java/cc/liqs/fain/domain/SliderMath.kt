@@ -16,8 +16,9 @@ fun snapSliderValue(
     if (span <= 0f) return range.start
     if (steps <= 0) return range.start + clamped * span
 
-    val step = span / (steps + 1)
-    val raw = range.start + clamped * span
-    val snapped = range.start + ((raw - range.start) / step).roundToInt() * step
-    return snapped.coerceIn(range.start, range.endInclusive)
+    // Привязка через целочисленный индекс деления, а не через float-шаг:
+    // это исключает дрейф вида 102% вместо 100/105%.
+    val stepCount = steps + 1
+    val index = (clamped * stepCount).roundToInt()
+    return range.start + span * index / stepCount
 }
