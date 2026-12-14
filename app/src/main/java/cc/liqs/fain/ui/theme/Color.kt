@@ -2,9 +2,12 @@ package cc.liqs.fain.ui.theme
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
+import cc.liqs.fain.data.model.CustomColorToken
 import cc.liqs.fain.data.model.CustomColors
 import cc.liqs.fain.data.model.FainTheme
 import cc.liqs.fain.data.model.HexColor
+import java.util.Locale
 
 /**
  * 11 токенов каждой темы перенесены из css/styles.css один в один.
@@ -98,6 +101,23 @@ val PhosphorPalette = FainPalette(
     panelBg = Color(0xD1020804),
     glow = Color(0x8C33FF66),
 )
+
+fun FainPalette.colorFor(token: CustomColorToken): Color = when (token) {
+    CustomColorToken.BACKGROUND -> background
+    CustomColorToken.TEXT_MAIN -> textMain
+    CustomColorToken.TEXT_MUTED -> textMuted
+    CustomColorToken.TEXT_DIM -> textDim
+    CustomColorToken.BORDER_SUBTLE -> borderSubtle
+    CustomColorToken.ANALYSIS_BG -> analysisBg
+    CustomColorToken.ANALYSIS_TEXT -> analysisText
+    CustomColorToken.ASCII -> asciiColor
+}
+
+fun Color.toHexString(): String = String.format(Locale.US, "#%06X", toArgb() and 0xFFFFFF)
+
+/** Палитра темы в виде hex-карты для редактора пользовательских цветов. */
+fun FainPalette.toTokenMap(): Map<CustomColorToken, String> =
+    CustomColorToken.entries.associateWith { colorFor(it).toHexString() }
 
 fun paletteFor(theme: FainTheme, custom: CustomColors = CustomColors()): FainPalette {
     val base = when (theme) {

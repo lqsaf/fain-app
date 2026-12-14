@@ -92,6 +92,24 @@ data class CustomColors(
             }
             return result
         }
+
+        /**
+         * Override-цвета как разница между значениями редактора и палитрой
+         * темы: поле, равное теме, override-ом не считается; любое отличие
+         * делает тему пользовательской.
+         */
+        fun fromHexDelta(
+            themeValues: Map<CustomColorToken, String>,
+            values: Map<CustomColorToken, String?>,
+        ): CustomColors {
+            var result = CustomColors()
+            CustomColorToken.entries.forEach { token ->
+                val value = HexColor.normalize(values[token]) ?: return@forEach
+                val base = HexColor.normalize(themeValues[token]) ?: return@forEach
+                if (value != base) result = result.with(token, value)
+            }
+            return result
+        }
     }
 }
 

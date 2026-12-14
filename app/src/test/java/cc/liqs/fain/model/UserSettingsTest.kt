@@ -45,6 +45,27 @@ class UserSettingsTest {
     }
 
     @Test
+    fun customColorsFromHexDeltaTreatsThemeValuesAsNoOverride() {
+        val base = mapOf(
+            CustomColorToken.BACKGROUND to "#000000",
+            CustomColorToken.TEXT_MAIN to "#FFFFFF",
+            CustomColorToken.ASCII to "#525252",
+        )
+        assertEquals(CustomColors(), CustomColors.fromHexDelta(base, base))
+
+        val changed = CustomColors.fromHexDelta(
+            base,
+            base + mapOf(
+                CustomColorToken.TEXT_MAIN to "#ff0000",
+                CustomColorToken.ASCII to "not-a-color",
+            ),
+        )
+        assertEquals("#FF0000", changed.textMain)
+        assertNull(changed.background)
+        assertNull(changed.asciiColor)
+    }
+
+    @Test
     fun customColorsRoundTrip() {
         val colors = CustomColors(background = "#000000", analysisText = "#123456")
         assertEquals(colors, CustomColors.fromMap(colors.toMap()))

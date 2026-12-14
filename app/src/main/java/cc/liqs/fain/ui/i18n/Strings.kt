@@ -112,7 +112,7 @@ private val RU = Strings(
         asciiOn = "вкл",
         asciiOff = "выкл",
         customColorsLabel = "// пользовательские цвета (в кэше)",
-        customColorsHint = "Цвета применяются поверх текущей темы и сохраняются локально в приложении.",
+        customColorsHint = "Поля показывают палитру выбранной темы. Изменение любого поля делает тему пользовательской; цвета сохраняются локально.",
         colorLabels = mapOf(
             CustomColorToken.BACKGROUND to "фон",
             CustomColorToken.TEXT_MAIN to "основной текст",
@@ -178,7 +178,7 @@ private val EN = Strings(
         asciiOn = "on",
         asciiOff = "off",
         customColorsLabel = "// custom colors (cached)",
-        customColorsHint = "Colors override the active theme and persist locally in the app.",
+        customColorsHint = "Fields show the selected theme palette. Changing any field makes the theme custom; colors persist locally.",
         colorLabels = mapOf(
             CustomColorToken.BACKGROUND to "background",
             CustomColorToken.TEXT_MAIN to "main text",
@@ -244,7 +244,7 @@ private val ZH = Strings(
         asciiOn = "开启",
         asciiOff = "关闭",
         customColorsLabel = "// 自定义颜色 (本地缓存)",
-        customColorsHint = "颜色将覆盖当前主题并保存在本地。",
+        customColorsHint = "字段显示所选主题的调色板。修改任意字段后主题变为自定义；颜色保存在本地。",
         colorLabels = mapOf(
             CustomColorToken.BACKGROUND to "背景",
             CustomColorToken.TEXT_MAIN to "主要文字",
