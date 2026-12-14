@@ -85,6 +85,31 @@ jobs:
           # Убираем лишние пробелы в начале строк, созданные отступами YAML
           sed -i 's/^          //' ${{ runner.temp }}/release_notes.md
 
+          # 4. Достаём из CHANGELOG.md секцию текущего тега и добавляем список
+          #    изменений ниже шапки. Маркеры changelog:start/end приложение
+          #    использует, чтобы показать в диалоге обновления только этот список
+          awk -v tag="${{ github.ref_name }}" '
+            index($0, "## " tag " ") == 1 || $0 == "## " tag { in_sec = 1; next }
+            /^## / { in_sec = 0 }
+            in_sec && (started || $0 ~ /[^[:space:]]/) { started = 1; print }
+          ' CHANGELOG.md > ${{ runner.temp }}/changelog_section.md
+
+          {
+            echo ""
+            echo "---"
+            echo ""
+            echo "## Что изменилось в ${{ github.ref_name }}"
+            echo ""
+            echo "<!-- changelog:start -->"
+            if [ -s ${{ runner.temp }}/changelog_section.md ]; then
+              cat ${{ runner.temp }}/changelog_section.md
+            else
+              echo "- Изменения см. в CHANGELOG.md в репозитории"
+            fi
+            echo ""
+            echo "<!-- changelog:end -->"
+          } >> ${{ runner.temp }}/release_notes.md
+
       - name: Create GitHub Release in fain-app
         uses: softprops/action-gh-release@v2
         with:
