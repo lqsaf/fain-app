@@ -5,6 +5,8 @@ import android.graphics.Color as AndroidColor
 import android.os.Bundle
 import android.view.MotionEvent
 import android.webkit.JavascriptInterface
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
@@ -180,6 +182,10 @@ fun FainWeb(
     ) {
         AndroidView(
             modifier = Modifier.fillMaxSize(),
+            onRelease = { view ->
+                if (webView == view) webView = null
+                view.destroy()
+            },
             factory = { context ->
                 WebView(context).apply {
                     addJavascriptInterface(object {
@@ -201,6 +207,16 @@ fun FainWeb(
                     }, "AndroidTheme")
 
                     webViewClient = object : WebViewClient() {
+                        override fun onReceivedError(
+                            view: WebView?,
+                            request: WebResourceRequest?,
+                            error: WebResourceError?
+                        ) {
+                            if (request?.isForMainFrame == true) {
+                                isRefreshing = false
+                            }
+                        }
+
                         override fun onPageFinished(view: WebView?, url: String?) {
                             isRefreshing = false
                             canGoBack = view?.canGoBack() == true
