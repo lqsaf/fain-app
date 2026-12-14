@@ -99,20 +99,9 @@ data class UserSettings(
     val theme: FainTheme = FainTheme.DARK,
     val asciiWaves: Boolean = true,
     val customColors: CustomColors = CustomColors(),
-    val accordionSections: Set<String> = setOf(SECTION_INTERFACE),
 ) {
     companion object {
-        const val SECTION_INTERFACE = "interface"
-        const val SECTION_LANGUAGE = "language"
-        const val SECTION_OTHER = "other"
-        val SECTION_IDS = setOf(SECTION_INTERFACE, SECTION_LANGUAGE, SECTION_OTHER)
-
         fun defaults(systemLanguage: FainLanguage): UserSettings = UserSettings(language = systemLanguage)
-
-        fun sanitizeSections(sections: Set<String>): Set<String> {
-            val filtered = sections.filter { it in SECTION_IDS }.toSet()
-            return if (filtered.isEmpty()) setOf(SECTION_INTERFACE) else filtered
-        }
     }
 }
 

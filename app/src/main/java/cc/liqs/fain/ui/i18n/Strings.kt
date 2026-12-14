@@ -19,7 +19,6 @@ data class SettingsStrings(
     val themeLabel: String,
     val interfaceSection: String,
     val languageSection: String,
-    val otherSection: String,
     val themes: Map<FainTheme, String>,
     val asciiLabel: String,
     val asciiOn: String,
@@ -31,6 +30,9 @@ data class SettingsStrings(
     val resetColors: String,
     val savedToast: String,
     val paletteTitle: String,
+    val pickerDone: String,
+    val pickerClear: String,
+    val pickerHexLabel: String,
 )
 
 data class Strings(
@@ -98,14 +100,13 @@ private val RU = Strings(
         themeLabel = "// тема оформления",
         interfaceSection = "интерфейс",
         languageSection = "язык",
-        otherSection = "прочее",
         themes = mapOf(
             FainTheme.DARK to "монохром",
             FainTheme.LIGHT to "газетная",
             FainTheme.AMBER to "янтарная",
             FainTheme.PHOSPHOR to "фосфор",
         ),
-        asciiLabel = "// боковые ascii-волны (пк)",
+        asciiLabel = "// боковые ascii-волны",
         asciiOn = "вкл",
         asciiOff = "выкл",
         customColorsLabel = "// пользовательские цвета (в кэше)",
@@ -124,6 +125,9 @@ private val RU = Strings(
         resetColors = "сбросить",
         savedToast = "сохранено",
         paletteTitle = "// палитра",
+        pickerDone = "готово",
+        pickerClear = "очистить",
+        pickerHexLabel = "// hex",
     ),
 )
 
@@ -161,14 +165,13 @@ private val EN = Strings(
         themeLabel = "// color theme",
         interfaceSection = "interface",
         languageSection = "language",
-        otherSection = "other",
         themes = mapOf(
             FainTheme.DARK to "monochrome",
             FainTheme.LIGHT to "e-ink",
             FainTheme.AMBER to "amber",
             FainTheme.PHOSPHOR to "phosphor",
         ),
-        asciiLabel = "// side ascii waves (desktop)",
+        asciiLabel = "// side ascii waves",
         asciiOn = "on",
         asciiOff = "off",
         customColorsLabel = "// custom colors (cached)",
@@ -187,6 +190,9 @@ private val EN = Strings(
         resetColors = "reset",
         savedToast = "saved",
         paletteTitle = "// palette",
+        pickerDone = "done",
+        pickerClear = "clear",
+        pickerHexLabel = "// hex",
     ),
 )
 
@@ -224,14 +230,13 @@ private val ZH = Strings(
         themeLabel = "// 界面主题",
         interfaceSection = "界面",
         languageSection = "语言",
-        otherSection = "其他",
         themes = mapOf(
             FainTheme.DARK to "黑白终端",
             FainTheme.LIGHT to "电子墨水",
             FainTheme.AMBER to "复古琥珀",
             FainTheme.PHOSPHOR to "荧光绿",
         ),
-        asciiLabel = "// 侧边 ascii 波形 (桌面端)",
+        asciiLabel = "// 侧边 ascii 波形",
         asciiOn = "开启",
         asciiOff = "关闭",
         customColorsLabel = "// 自定义颜色 (本地缓存)",
@@ -250,5 +255,8 @@ private val ZH = Strings(
         resetColors = "重置",
         savedToast = "已保存",
         paletteTitle = "// 调色板",
+        pickerDone = "完成",
+        pickerClear = "清除",
+        pickerHexLabel = "// hex",
     ),
 )

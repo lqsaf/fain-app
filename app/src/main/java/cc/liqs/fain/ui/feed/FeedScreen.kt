@@ -10,6 +10,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -80,6 +83,7 @@ fun FeedScreen(
         TimeBuckets.groupUnread(state.items, state.readIds, now)
     }
 
+    val topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val density = LocalDensity.current
     LaunchedEffect(listState, density) {
         var lastPosition = 0
@@ -130,7 +134,7 @@ fun FeedScreen(
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(top = 64.dp, bottom = 8.dp),
+            contentPadding = PaddingValues(top = 64.dp + topInset, bottom = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             item(key = "header") {

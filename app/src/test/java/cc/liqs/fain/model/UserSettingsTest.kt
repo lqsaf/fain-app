@@ -5,7 +5,6 @@ import cc.liqs.fain.data.model.CustomColors
 import cc.liqs.fain.data.model.FainLanguage
 import cc.liqs.fain.data.model.FainTheme
 import cc.liqs.fain.data.model.HexColor
-import cc.liqs.fain.data.model.UserSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -68,13 +67,4 @@ class UserSettingsTest {
         assertNull(FainLanguage.fromCode("de"))
     }
 
-    @Test
-    fun sectionsAreSanitizedAndDefaultToInterface() {
-        assertEquals(setOf("interface"), UserSettings.sanitizeSections(emptySet()))
-        assertEquals(setOf("interface"), UserSettings.sanitizeSections(setOf("bogus")))
-        assertEquals(
-            setOf("language", "other"),
-            UserSettings.sanitizeSections(setOf("language", "other", "bogus")),
-        )
-    }
 }

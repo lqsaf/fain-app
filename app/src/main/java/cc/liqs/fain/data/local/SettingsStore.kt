@@ -28,9 +28,6 @@ class SettingsStore(
             theme = FainTheme.fromStorage(prefs.getString(KEY_THEME, null)),
             asciiWaves = prefs.getBoolean(KEY_ASCII, true),
             customColors = loadCustomColors(),
-            accordionSections = UserSettings.sanitizeSections(
-                prefs.getStringSet(KEY_ACCORDION, null) ?: setOf(UserSettings.SECTION_INTERFACE)
-            ),
         )
     }
 
@@ -39,7 +36,6 @@ class SettingsStore(
             putString(KEY_LANGUAGE, settings.language.code)
             putString(KEY_THEME, settings.theme.storageValue)
             putBoolean(KEY_ASCII, settings.asciiWaves)
-            putStringSet(KEY_ACCORDION, settings.accordionSections)
             writeCustomColors(this, settings.customColors)
         }
     }
@@ -81,7 +77,6 @@ class SettingsStore(
         private const val KEY_LANGUAGE = "language"
         private const val KEY_THEME = "theme"
         private const val KEY_ASCII = "ascii_waves"
-        private const val KEY_ACCORDION = "accordion_sections"
         private const val KEY_COLOR_PREFIX = "color_"
     }
 }
