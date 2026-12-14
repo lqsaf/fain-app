@@ -1,15 +1,19 @@
 package cc.liqs.fain.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.DropdownMenu
@@ -22,8 +26,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontFamily
@@ -154,6 +162,73 @@ fun <T> TermCombobox(
                 }
             }
         }
+    }
+}
+
+/**
+ * Терминальный ползунок в стиле приложения: тонкая линия-трек,
+ * заливка до значения и квадратный бегунок. Тап и перетаскивание.
+ */
+@Composable
+fun TermSlider(
+    value: Float,
+    onValueChange: (Float) -> Unit,
+    valueRange: ClosedFloatingPointRange<Float>,
+    modifier: Modifier = Modifier,
+    steps: Int = 0,
+) {
+    val colors = LocalFainColors.current
+    var widthPx by remember { mutableIntStateOf(0) }
+    val span = (valueRange.endInclusive - valueRange.start).takeIf { it > 0f } ?: 1f
+    val fraction = ((value - valueRange.start) / span).coerceIn(0f, 1f)
+
+    fun update(x: Float) {
+        if (widthPx <= 0) return
+        val raw = (x / widthPx).coerceIn(0f, 1f)
+        val next = if (steps > 0) {
+            val step = span / (steps + 1)
+            val stepped = ((raw * span) / step).toInt() * step + valueRange.start
+            if (stepped > valueRange.endInclusive) valueRange.endInclusive else stepped
+        } else {
+            valueRange.start + raw * span
+        }
+        onValueChange(next.coerceIn(valueRange.start, valueRange.endInclusive))
+    }
+
+    Canvas(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(32.dp)
+            .onSizeChanged { widthPx = it.width }
+            .pointerInput(valueRange, steps) { detectTapGestures { update(it.x) } }
+            .pointerInput(valueRange, steps) {
+                detectDragGestures { change, _ ->
+                    change.consume()
+                    update(change.position.x)
+                }
+            },
+    ) {
+        val centerY = size.height / 2f
+        val trackHeight = 2.dp.toPx()
+        drawRect(
+            color = colors.borderSubtle,
+            topLeft = Offset(0f, centerY - trackHeight / 2f),
+            size = Size(size.width, trackHeight),
+        )
+        drawRect(
+            color = colors.textMain,
+            topLeft = Offset(0f, centerY - trackHeight / 2f),
+            size = Size(size.width * fraction, trackHeight),
+        )
+        val thumb = 12.dp.toPx()
+        val thumbTopLeft = Offset(size.width * fraction - thumb / 2f, centerY - thumb / 2f)
+        drawRect(color = colors.textMain, topLeft = thumbTopLeft, size = Size(thumb, thumb))
+        drawRect(
+            color = colors.background,
+            topLeft = thumbTopLeft,
+            size = Size(thumb, thumb),
+            style = Stroke(2.dp.toPx()),
+        )
     }
 }
 

@@ -7,6 +7,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import cc.liqs.fain.data.model.UserSettings
 import cc.liqs.fain.ui.i18n.Strings
 import cc.liqs.fain.ui.i18n.stringsFor
@@ -50,9 +52,20 @@ fun FainTheme(
         )
     }
 
+    // Масштаб интерфейса из настроек: переопределяем плотность для всего
+    // поддерева, поэтому масштабируются и dp-размеры, и sp-текст.
+    val baseDensity = LocalDensity.current
+    val scaledDensity = remember(baseDensity, settings.uiScale) {
+        Density(
+            density = baseDensity.density * UserSettings.sanitizeUiScale(settings.uiScale),
+            fontScale = baseDensity.fontScale,
+        )
+    }
+
     CompositionLocalProvider(
         LocalFainColors provides palette,
         LocalFainStrings provides strings,
+        LocalDensity provides scaledDensity,
     ) {
         MaterialTheme(
             colorScheme = colorScheme,
