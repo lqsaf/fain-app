@@ -589,7 +589,7 @@ private fun TermButton(
     }
 }
 
-private fun formatProgressBar(progress: Float, length: Int = 18): String {
+internal fun formatProgressBar(progress: Float, length: Int = 18): String {
     val clamped = progress.coerceIn(0f, 1f)
     val filled = (clamped * length).toInt()
     val empty = (length - filled).coerceAtLeast(0)
@@ -598,13 +598,17 @@ private fun formatProgressBar(progress: Float, length: Int = 18): String {
     return "[$body$spaces]"
 }
 
-private fun formatFileSize(bytes: Long): String {
+internal fun formatFileSize(bytes: Long): String {
     if (bytes <= 0) return ""
-    val mb = bytes.toDouble() / (1024.0 * 1024.0)
-    return String.format(Locale.US, "%.1f MB", mb)
+    val kb = bytes.toDouble() / 1024.0
+    return if (kb < 1024.0) {
+        String.format(Locale.US, "%.1f KB", kb)
+    } else {
+        String.format(Locale.US, "%.1f MB", kb / 1024.0)
+    }
 }
 
-private fun cleanReleaseNotes(notes: String): String {
+internal fun cleanReleaseNotes(notes: String): String {
     return notes
         .replace(Regex("<[^>]*>"), "")
         .replace(Regex("#+\\s*"), "")
