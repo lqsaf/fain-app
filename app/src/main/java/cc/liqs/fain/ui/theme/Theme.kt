@@ -16,6 +16,13 @@ import cc.liqs.fain.ui.i18n.stringsFor
 val LocalFainColors = staticCompositionLocalOf { DarkPalette }
 val LocalFainStrings = staticCompositionLocalOf<Strings> { stringsFor(cc.liqs.fain.data.model.FainLanguage.RU) }
 
+/**
+ * Плотность без учёта пользовательского масштаба. Нужна элементам,
+ * которые не должны «уезжать» из-под пальца, пока масштаб меняется
+ * (ползунок масштаба интерфейса).
+ */
+val LocalUnscaledDensity = staticCompositionLocalOf { Density(1f) }
+
 @Composable
 fun FainTheme(
     settings: UserSettings,
@@ -66,6 +73,7 @@ fun FainTheme(
         LocalFainColors provides palette,
         LocalFainStrings provides strings,
         LocalDensity provides scaledDensity,
+        LocalUnscaledDensity provides baseDensity,
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

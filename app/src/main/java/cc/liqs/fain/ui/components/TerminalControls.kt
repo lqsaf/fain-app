@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import cc.liqs.fain.domain.snapSliderValue
 import cc.liqs.fain.ui.theme.LocalFainColors
 
 /** Порт .term-btn: терминальная кнопка в квадратной рамке. */
@@ -184,15 +185,7 @@ fun TermSlider(
 
     fun update(x: Float) {
         if (widthPx <= 0) return
-        val raw = (x / widthPx).coerceIn(0f, 1f)
-        val next = if (steps > 0) {
-            val step = span / (steps + 1)
-            val stepped = ((raw * span) / step).toInt() * step + valueRange.start
-            if (stepped > valueRange.endInclusive) valueRange.endInclusive else stepped
-        } else {
-            valueRange.start + raw * span
-        }
-        onValueChange(next.coerceIn(valueRange.start, valueRange.endInclusive))
+        onValueChange(snapSliderValue(x / widthPx, valueRange, steps))
     }
 
     Canvas(

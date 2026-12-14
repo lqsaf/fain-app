@@ -30,6 +30,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -71,6 +72,7 @@ import cc.liqs.fain.ui.components.TermSlider
 import cc.liqs.fain.ui.i18n.SettingsStrings
 import cc.liqs.fain.ui.theme.LocalFainColors
 import cc.liqs.fain.ui.theme.LocalFainStrings
+import cc.liqs.fain.ui.theme.LocalUnscaledDensity
 import kotlinx.coroutines.delay
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -210,32 +212,36 @@ private fun UiScaleSetting(
     onScaleChange: (Float) -> Unit,
 ) {
     val colors = LocalFainColors.current
-    Column(modifier = Modifier.fillMaxWidth().padding(bottom = 18.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = label,
-                color = colors.textDim,
-                fontFamily = FontFamily.Monospace,
-                fontSize = 12.sp,
-                letterSpacing = 1.5.sp,
-            )
-            Text(
-                text = "${(scale * 100).roundToInt()}%",
-                color = colors.textMain,
-                fontFamily = FontFamily.Monospace,
-                fontSize = 13.sp,
+    // Ползунок «плавающий»: сам блок рисуется в исходной плотности, поэтому
+    // при изменении масштаба интерфейса он не уезжает из-под пальца.
+    CompositionLocalProvider(LocalDensity provides LocalUnscaledDensity.current) {
+        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 18.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = label,
+                    color = colors.textDim,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 12.sp,
+                    letterSpacing = 1.5.sp,
+                )
+                Text(
+                    text = "${(scale * 100).roundToInt()}%",
+                    color = colors.textMain,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 13.sp,
+                )
+            }
+            TermSlider(
+                value = scale,
+                onValueChange = onScaleChange,
+                valueRange = UserSettings.MIN_UI_SCALE..UserSettings.MAX_UI_SCALE,
+                steps = ((UserSettings.MAX_UI_SCALE - UserSettings.MIN_UI_SCALE) / UserSettings.UI_SCALE_STEP).toInt() - 1,
             )
         }
-        TermSlider(
-            value = scale,
-            onValueChange = onScaleChange,
-            valueRange = UserSettings.MIN_UI_SCALE..UserSettings.MAX_UI_SCALE,
-            steps = ((UserSettings.MAX_UI_SCALE - UserSettings.MIN_UI_SCALE) / UserSettings.UI_SCALE_STEP).toInt() - 1,
-        )
     }
 }
 
