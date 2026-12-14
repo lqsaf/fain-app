@@ -610,8 +610,15 @@ internal fun formatFileSize(bytes: Long): String {
 
 internal fun cleanReleaseNotes(notes: String): String {
     return notes
+        .replace(Regex("\\[!\\[.*?]\\(.*?\\)]\\(.*?\\)"), "")
+        .replace(Regex("!\\[[^]]*]\\([^)]*\\)"), "")
+        .replace(Regex("\\[([^]]*)]\\([^)]*\\)"), "$1")
         .replace(Regex("<[^>]*>"), "")
         .replace(Regex("#+\\s*"), "")
+        .replace("**", "")
+        .replace("`", "")
+        .lines()
+        .joinToString("\n") { it.trimEnd() }
         .trim()
 }
 

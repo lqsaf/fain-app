@@ -76,7 +76,7 @@ object UpdateChecker {
                         latestVersion = tagName,
                         releaseUrl = htmlUrl,
                         downloadUrl = downloadUrl.ifBlank { htmlUrl },
-                        releaseNotes = body.ifBlank { null },
+                        releaseNotes = extractChangelog(body),
                     )
                 }
             } else {
@@ -115,6 +115,33 @@ object UpdateChecker {
             Log.e("UpdateChecker", "Error checking redirect fallback", e)
         }
         return null
+    }
+
+    /**
+     * Достаёт только список изменений из тела GitHub-релиза.
+     *
+     * Релизные ноты формирует workflow: логотип и VirusTotal-бейдж сверху,
+     * ниже — секция CHANGELOG.md между маркерами
+     * `<!-- changelog:start -->` / `<!-- changelog:end -->`.
+     * Если маркеров нет (старые релизы), берём секцию `## Что изменилось`
+     * до следующего заголовка уровня `##`. Если и её нет — null:
+     * диалог покажет обновление без списка изменений.
+     */
+    fun extractChangelog(body: String): String? {
+        val startMarker = "<!-- changelog:start -->"
+        val endMarker = "<!-- changelog:end -->"
+        if (body.contains(startMarker)) {
+            return body.substringAfter(startMarker).substringBefore(endMarker).trim().ifBlank { null }
+        }
+
+        val heading = "## Что изменилось"
+        if (!body.contains(heading)) return null
+
+        val afterHeading = body.substringAfter(heading)
+        val section = afterHeading.substringAfter('\n', afterHeading)
+        val nextHeading = section.indexOf("\n## ")
+        val changelog = (if (nextHeading >= 0) section.substring(0, nextHeading) else section).trim()
+        return changelog.ifBlank { null }
     }
 
     fun isNewerVersion(current: String, latest: String): Boolean {

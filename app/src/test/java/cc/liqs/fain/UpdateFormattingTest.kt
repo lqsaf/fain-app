@@ -47,4 +47,25 @@ class UpdateFormattingTest {
             cleanReleaseNotes("### Что нового\n- пункт <b>важно</b>")
         )
     }
+
+    @Test
+    fun testCleanReleaseNotes_stripsBadgesImagesLinksBoldAndCode() {
+        val notes = "[![virustotal check](https://img.shields.io/badge/vt)](https://www.virustotal.com/gui/file/abc)\n" +
+            "![logo](https://example.com/logo.svg)\n" +
+            "### Новое\n" +
+            "- пункт с `код` и **жирным** и [ссылкой](https://example.com) внутри"
+
+        assertEquals(
+            "Новое\n- пункт с код и жирным и ссылкой внутри",
+            cleanReleaseNotes(notes)
+        )
+    }
+
+    @Test
+    fun testCleanReleaseNotes_stripsHtmlComments() {
+        assertEquals(
+            "- пункт",
+            cleanReleaseNotes("<!-- changelog:start -->\n- пункт\n<!-- changelog:end -->")
+        )
+    }
 }
