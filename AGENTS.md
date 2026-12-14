@@ -8,7 +8,7 @@
 
 Fain — нативное Android-приложение-оболочка (single-activity, Kotlin +
 Jetpack Compose) над веб-версией fain по адресу
-`https://lqsaf.github.io/fain/`. Почти вся логика — в вебе; нативное
+`https://free-autonomy-harness.github.io/fain/`. Почти вся логика — в вебе; нативное
 приложение даёт для него WebView, pull-to-refresh, edge-to-edge тему
 и встроенное обновление APK с GitHub Releases. Собственного офлайн-
 контента и бэкенда у приложения нет: без сети и без живого сайта
@@ -19,7 +19,7 @@ Jetpack Compose) над веб-версией fain по адресу
 | Что | Где | Зачем |
 |---|---|---|
 | Этот репозиторий (приложение) | `github.com/lqsaf/fain-app` | Android APK, релизы, проверка обновлений |
-| Веб-версия fain | `github.com/lqsaf/fain` → GitHub Pages `lqsaf.github.io/fain/` | Контент, который показывает WebView; оттуда же в релизных нотах берётся `logo.svg` |
+| Веб-версия fain | `github.com/free-autonomy-harness/fain` → GitHub Pages `free-autonomy-harness.github.io/fain/` | Контент, который показывает WebView; оттуда же в релизных нотах берётся `logo.svg`. Старый `lqsaf/fain` ещё существует и пока остаётся целью зеркала релизов |
 
 Единственный контракт между нативной оболочкой и вебом:
 
@@ -68,7 +68,7 @@ Jetpack Compose) над веб-версией fain по адресу
   состояние — `remember`/`mutableStateOf` прямо в композables.
   Не вводите тяжёлую архитектуру без явной задачи.
 - `minSdk = 24`, `targetSdk/compileSdk = 37`
-  (`app/build.gradle.kts:8-17`). Текущая версия: `versionName "0.5.2"`, `versionCode 7`.
+  (`app/build.gradle.kts:8-17`). Текущая версия: `versionName "0.6"`, `versionCode 8`.
 - `kotlin.code.style=official` (`gradle.properties`), линтера/ktlint в проекте нет.
 
 ## Сборка, тесты, запуск
@@ -92,7 +92,7 @@ Jetpack Compose) над веб-версией fain по адресу
 
 ## Критичные инварианты (не ломать)
 
-1. **Версионная связка в четырёх местах.** Тег git `v0.5.2` ↔ `versionName "0.5.2"`
+1. **Версионная связка в четырёх местах.** Тег git `v0.6` ↔ `versionName "0.6"`
    ↔ `versionCode` (растёт на каждый релиз) ↔ имя APK `fain-<тег>.apk`,
    которое генерирует CI (`.github/workflows/release.yml:39`).
    В приложении fallback-URL собирается по той же схеме —
