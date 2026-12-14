@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -28,12 +30,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import cc.liqs.fain.R
 import cc.liqs.fain.data.model.CustomColorToken
 import cc.liqs.fain.data.model.CustomColors
@@ -163,6 +168,7 @@ private fun CustomColorsEditor(
     val colors = LocalFainColors.current
     var values by remember(custom) { mutableStateOf(custom.toMap()) }
     var saved by remember { mutableStateOf(false) }
+    var paletteToken by remember { mutableStateOf<CustomColorToken?>(null) }
 
     LaunchedEffect(saved) {
         if (saved) {
@@ -201,6 +207,8 @@ private fun CustomColorsEditor(
             )
             val raw = values[token].orEmpty()
             val isValid = raw.isBlank() || HexColor.normalize(raw) != null
+            ColorSwatch(hex = values[token], onClick = { paletteToken = token })
+            Spacer(Modifier.width(8.dp))
             BasicTextField(
                 value = raw,
                 onValueChange = { values = values + (token to it) },
@@ -239,5 +247,83 @@ private fun CustomColorsEditor(
                 onReset()
             },
         )
+    }
+
+    paletteToken?.let { token ->
+        ColorPaletteDialog(
+            title = strings.paletteTitle,
+            current = values[token],
+            onPick = { hex ->
+                values = values + (token to hex)
+                paletteToken = null
+            },
+            onDismiss = { paletteToken = null },
+        )
+    }
+}
+
+/** Набор цветов палитры: нейтрали тем + терминальные акценты. */
+private val PaletteColors = listOf(
+    "#000000", "#0A0A0A", "#1F1F1F", "#525252", "#85857F", "#9A9A9A",
+    "#CCCCCC", "#EAEAE2", "#F4F4F0", "#FFFFFF", "#FFB000", "#C88700",
+    "#33FF66", "#22B847", "#FF5555", "#FF79C6", "#8BE9FD", "#BD93F9",
+)
+
+@Composable
+private fun ColorSwatch(
+    hex: String?,
+    onClick: () -> Unit,
+    selected: Boolean = false,
+    size: Dp = 28.dp,
+) {
+    val colors = LocalFainColors.current
+    val parsed = HexColor.parse(hex)
+    Box(
+        modifier = Modifier
+            .size(size)
+            .background(parsed?.let { Color(it) } ?: Color.Transparent)
+            .border(1.dp, if (selected) colors.textMain else colors.borderSubtle)
+            .clickable(onClickLabel = hex, onClick = onClick),
+    )
+}
+
+@Composable
+private fun ColorPaletteDialog(
+    title: String,
+    current: String?,
+    onPick: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val colors = LocalFainColors.current
+    val normalizedCurrent = HexColor.normalize(current)
+
+    Dialog(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .background(colors.analysisBg)
+                .border(1.dp, colors.borderSubtle)
+                .padding(16.dp),
+        ) {
+            Text(
+                text = title,
+                color = colors.textDim,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 12.sp,
+                letterSpacing = 1.5.sp,
+            )
+            Spacer(Modifier.height(12.dp))
+            PaletteColors.chunked(6).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    row.forEach { hex ->
+                        ColorSwatch(
+                            hex = hex,
+                            selected = hex == normalizedCurrent,
+                            onClick = { onPick(hex) },
+                        )
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+            }
+        }
     }
 }

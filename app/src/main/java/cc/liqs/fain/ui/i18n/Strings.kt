@@ -30,6 +30,7 @@ data class SettingsStrings(
     val applyColors: String,
     val resetColors: String,
     val savedToast: String,
+    val paletteTitle: String,
 )
 
 data class Strings(
@@ -122,6 +123,7 @@ private val RU = Strings(
         applyColors = "применить",
         resetColors = "сбросить",
         savedToast = "сохранено",
+        paletteTitle = "// палитра",
     ),
 )
 
@@ -184,6 +186,7 @@ private val EN = Strings(
         applyColors = "apply",
         resetColors = "reset",
         savedToast = "saved",
+        paletteTitle = "// palette",
     ),
 )
 
@@ -246,5 +249,6 @@ private val ZH = Strings(
         applyColors = "应用",
         resetColors = "重置",
         savedToast = "已保存",
+        paletteTitle = "// 调色板",
     ),
 )
