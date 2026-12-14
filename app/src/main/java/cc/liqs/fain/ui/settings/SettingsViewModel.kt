@@ -15,22 +15,9 @@ class SettingsViewModel(private val store: SettingsStore) : ViewModel() {
     val settings: StateFlow<UserSettings> = _settings.asStateFlow()
 
     fun update(transform: (UserSettings) -> UserSettings) {
-        val next = transform(_settings.value).let {
-            it.copy(accordionSections = UserSettings.sanitizeSections(it.accordionSections))
-        }
+        val next = transform(_settings.value)
         store.save(next)
         _settings.value = next
-    }
-
-    fun toggleSection(id: String) {
-        update { current ->
-            val sections = if (id in current.accordionSections) {
-                current.accordionSections - id
-            } else {
-                current.accordionSections + id
-            }
-            current.copy(accordionSections = sections)
-        }
     }
 
     companion object {

@@ -77,7 +77,7 @@ single-activity) с лентой AI-новостей в терминальном
 | `FainServices.kt` | Ручной Service Locator: `SettingsStore`, `NewsRepository`. |
 | `data/model/NewsModels.kt` | `NewsItem`, `NewsFeed`, `CachedFeed`, lenient-сериализатор id. |
 | `data/model/UserSettings.kt` | `UserSettings`, `FainTheme`, `FainLanguage`, `CustomColors`, `HexColor`. |
-| `data/local/SettingsStore.kt` | SharedPreferences: тема, язык, ASCII, цвета, секции аккордеона. |
+| `data/local/SettingsStore.kt` | SharedPreferences: тема, язык, ASCII, пользовательские цвета. |
 | `data/local/ReadIdsStore.kt` | Прочитанные id с TTL 30 дней. |
 | `data/local/NewsCacheStore.kt` | JSON-файл кэша ленты в `filesDir` (atomic write). |
 | `data/remote/NewsApi.kt` | `HttpURLConnection`: GET news.json, таймауты, ручные редиректы. |
@@ -90,9 +90,9 @@ single-activity) с лентой AI-новостей в терминальном
 | `domain/IsoTime.kt` | ISO-8601 → millis без java.time (minSdk 24), строгий разбор. |
 | `ui/i18n/Strings.kt` | Полные словари ru/en/zh (порт `I18N` из веба). |
 | `ui/theme/{Color,Theme,Type}.kt` | 4 палитры по 11 токенов, `FainTheme` (CompositionLocal), моноширинная типографика. |
-| `ui/components/…` | `TermButton`, `TermCombobox`, `AccordionSection`, `StatusLine`, `NewsCard`, `FeedHeader/Footer`, `AsciiWavesOverlay`. |
+| `ui/components/…` | `TermButton`, `TermCombobox` (стилизованное меню), `StatusLine`, `NewsCard`, `FeedHeader/Footer`, `AsciiWavesOverlay`. |
 | `ui/feed/{FeedScreen,FeedViewModel}.kt` | Лента и её состояние (кэш → сеть → merge) + тихий опрос раз в 10 секунд, пока экран активен. |
-| `ui/settings/{SettingsScreen,SettingsViewModel}.kt` | Настройки: аккордеоны, тема, язык, ASCII, редактор цветов с палитрой. |
+| `ui/settings/{SettingsScreen,SettingsViewModel}.kt` | Настройки: несворачиваемые секции, тема, язык, ASCII (только на широких экранах), редактор цветов с HSV-палитрой. |
 | `ui/UpdateChecker.kt`, `ui/UpdateDialog.kt` | Проверка и установка обновлений APK через GitHub Releases. |
 | `app/src/main/keepRules/rules.keep` | R8-правила (см. инварианты). |
 | `.github/workflows/ci.yml` | Проверки на PR и push в main: тесты, lint, debug и release (R8) сборки. |
@@ -194,7 +194,8 @@ keystore, `local.properties` и содержимое секретов.
   файле кэша; при пересоздании Activity лента не перезагружается заново.
 - **Пользовательский CSS** заменён на редактор цветовых токенов: это
   осознанное нативное решение, а не заглушка (см. MIGRATION.md).
-- **ASCII-волны** видны только на широких экранах (> 1120dp), как и в вебе.
+- **ASCII-волны** видны только на широких экранах (> 1120dp), как и в вебе;
+  на узких переключатель настроек скрыт полностью.
 - Проверка обновлений выполняется один раз при старте; «пропустить версию»
   не сохраняется.
 - Лента обновляется автоопросом раз в 10 секунд, только пока экран в
@@ -220,7 +221,8 @@ keystore, `local.properties` и содержимое секретов.
 - [ ] Автообновление: новые новости появляются сами (опрос раз в 10 секунд,
       без индикаторов); в покое сверху ничего не висит.
 - [ ] Скрытие верхней панели при прокрутке, без полосы затемнения над контентом.
-- [ ] Настройки: аккордеоны, комбобоксы, кнопка «назад» (системная и в панели).
+- [ ] Настройки: секции не сворачиваются, комбобоксы, палитра цвета
+      (квадрат, ползунок оттенка, hex), кнопка «назад» (системная и в панели).
 - [ ] Диалог обновления: DETAILS → DOWNLOADING → PERMISSION_REQUIRED →
       READY_TO_INSTALL/ERROR; отмена останавливает загрузку.
 - [ ] Release-сборка с ключом: интерфейс и обновление работают (R8 не съел ничего).

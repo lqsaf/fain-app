@@ -1,36 +1,31 @@
 package cc.liqs.fain.ui.components
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -67,7 +62,10 @@ fun TermButton(
     }
 }
 
-/** Порт комбобокса настроек: триггер + нативное выпадающее меню. */
+/**
+ * Порт комбобокса настроек: триггер и выпадающее меню в терминальном стиле
+ * приложения (плоская панель с рамкой, моноширинный шрифт, маркер выбора).
+ */
 @Composable
 fun <T> TermCombobox(
     label: String,
@@ -77,7 +75,9 @@ fun <T> TermCombobox(
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalFainColors.current
+    val density = LocalDensity.current
     var expanded by remember { mutableStateOf(false) }
+    var triggerWidthPx by remember { mutableIntStateOf(0) }
     val selectedLabel = options.firstOrNull { it.first == selected }?.second ?: selected.toString()
 
     Column(modifier = modifier.fillMaxWidth().padding(bottom = 18.dp)) {
@@ -85,16 +85,18 @@ fun <T> TermCombobox(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .onSizeChanged { triggerWidthPx = it.width }
                     .background(colors.analysisBg)
                     .border(1.dp, if (expanded) colors.textDim else colors.borderSubtle)
                     .clickable { expanded = true }
                     .padding(horizontal = 12.dp, vertical = 10.dp),
-                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = label,
                     color = colors.textDim,
+                    fontFamily = FontFamily.Monospace,
                     fontSize = 12.sp,
                     letterSpacing = 1.5.sp,
                     maxLines = 1,
@@ -103,84 +105,55 @@ fun <T> TermCombobox(
                 Text(
                     text = selectedLabel,
                     color = colors.textMain,
+                    fontFamily = FontFamily.Monospace,
                     fontSize = 13.sp,
                     letterSpacing = 0.8.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+
             DropdownMenu(
                 expanded = expanded,
                 onDismissRequest = { expanded = false },
-                modifier = Modifier.background(colors.analysisBg),
+                modifier = Modifier.width(with(density) { triggerWidthPx.toDp() }),
+                shape = RectangleShape,
+                containerColor = colors.analysisBg,
+                tonalElevation = 0.dp,
+                shadowElevation = 0.dp,
+                border = BorderStroke(1.dp, colors.borderSubtle),
             ) {
                 options.forEach { (value, text) ->
-                    DropdownMenuItem(
-                        text = {
-                            Text(
-                                text = text,
-                                color = if (value == selected) colors.textMain else colors.textMuted,
-                                fontFamily = FontFamily.Monospace,
-                                fontSize = 13.sp,
-                                letterSpacing = 0.8.sp,
-                            )
-                        },
-                        onClick = {
-                            expanded = false
-                            onSelect(value)
-                        },
-                    )
+                    val isSelected = value == selected
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(if (isSelected) colors.borderSubtle else Color.Transparent)
+                            .clickable {
+                                expanded = false
+                                onSelect(value)
+                            }
+                            .padding(horizontal = 12.dp, vertical = 9.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = if (isSelected) "›" else " ",
+                            color = colors.textMain,
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 13.sp,
+                            modifier = Modifier.width(14.dp),
+                        )
+                        Text(
+                            text = text,
+                            color = if (isSelected) colors.textMain else colors.textMuted,
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 13.sp,
+                            letterSpacing = 0.8.sp,
+                        )
+                    }
                 }
             }
         }
-    }
-}
-
-/** Порт аккордеон-секции настроек с сохранением состояния у вызывающего. */
-@Composable
-fun AccordionSection(
-    title: String,
-    expanded: Boolean,
-    onToggle: () -> Unit,
-    modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    val colors = LocalFainColors.current
-    Column(modifier = modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(onClick = onToggle)
-                .padding(vertical = 22.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = title,
-                color = colors.textMain,
-                fontSize = 15.sp,
-                letterSpacing = 2.sp,
-                modifier = Modifier.weight(1f),
-            )
-            AccordionChevron(expanded = expanded, color = colors.textDim)
-        }
-        AnimatedVisibility(visible = expanded) {
-            Column(modifier = Modifier.padding(bottom = 22.dp), content = content)
-        }
-        HorizontalDivider(color = colors.borderSubtle)
-    }
-}
-
-@Composable
-private fun AccordionChevron(expanded: Boolean, color: Color) {
-    val angle by animateFloatAsState(
-        targetValue = if (expanded) -135f else 45f,
-        animationSpec = tween(durationMillis = 280, easing = FastOutSlowInEasing),
-        label = "chevron",
-    )
-    Canvas(modifier = Modifier.size(8.dp).rotate(angle)) {
-        val stroke = 1.dp.toPx()
-        drawLine(color, Offset(size.width, 0f), Offset(size.width, size.height), strokeWidth = stroke)
-        drawLine(color, Offset(0f, size.height), Offset(size.width, size.height), strokeWidth = stroke)
     }
 }
 

@@ -1,24 +1,32 @@
 package cc.liqs.fain.ui.settings
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,29 +38,41 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import cc.liqs.fain.R
 import cc.liqs.fain.data.model.CustomColorToken
 import cc.liqs.fain.data.model.CustomColors
 import cc.liqs.fain.data.model.FainLanguage
 import cc.liqs.fain.data.model.FainTheme
 import cc.liqs.fain.data.model.HexColor
-import cc.liqs.fain.data.model.UserSettings
-import cc.liqs.fain.ui.components.AccordionSection
+import cc.liqs.fain.domain.HsvColor
 import cc.liqs.fain.ui.components.TermButton
 import cc.liqs.fain.ui.components.TermCombobox
 import cc.liqs.fain.ui.i18n.SettingsStrings
 import cc.liqs.fain.ui.theme.LocalFainColors
 import cc.liqs.fain.ui.theme.LocalFainStrings
 import kotlinx.coroutines.delay
+import java.util.Locale
+
+private const val WIDE_SCREEN_DP = 1120
 
 @Composable
 fun SettingsScreen(
@@ -64,59 +84,42 @@ fun SettingsScreen(
     val strings = LocalFainStrings.current
     val colors = LocalFainColors.current
     val sectionStrings = strings.settings
+    val isWideScreen = with(LocalDensity.current) {
+        LocalWindowInfo.current.containerSize.width.toDp() > WIDE_SCREEN_DP.dp
+    }
+    val topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
 
     Box(modifier = modifier.fillMaxSize().background(colors.background)) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(top = 64.dp, bottom = 56.dp, start = 20.dp, end = 20.dp),
+            contentPadding = PaddingValues(
+                top = 64.dp + topInset,
+                bottom = 56.dp,
+                start = 20.dp,
+                end = 20.dp,
+            ),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             item(key = "sections") {
                 Column(Modifier.widthIn(max = 680.dp).fillMaxWidth()) {
-                    AccordionSection(
-                        title = sectionStrings.interfaceSection,
-                        expanded = UserSettings.SECTION_INTERFACE in settings.accordionSections,
-                        onToggle = { settingsViewModel.toggleSection(UserSettings.SECTION_INTERFACE) },
-                    ) {
+                    SettingsSection(title = sectionStrings.interfaceSection) {
                         TermCombobox(
                             label = sectionStrings.themeLabel,
                             options = FainTheme.entries.map { it to sectionStrings.themes.getValue(it) },
                             selected = settings.theme,
                             onSelect = { theme -> settingsViewModel.update { it.copy(theme = theme) } },
                         )
-                        TermCombobox(
-                            label = sectionStrings.asciiLabel,
-                            options = listOf(
-                                true to sectionStrings.asciiOn,
-                                false to sectionStrings.asciiOff,
-                            ),
-                            selected = settings.asciiWaves,
-                            onSelect = { enabled -> settingsViewModel.update { it.copy(asciiWaves = enabled) } },
-                        )
-                    }
-
-                    AccordionSection(
-                        title = sectionStrings.languageSection,
-                        expanded = UserSettings.SECTION_LANGUAGE in settings.accordionSections,
-                        onToggle = { settingsViewModel.toggleSection(UserSettings.SECTION_LANGUAGE) },
-                    ) {
-                        TermCombobox(
-                            label = sectionStrings.langLabel,
-                            options = listOf(
-                                FainLanguage.RU to "ru // русский",
-                                FainLanguage.EN to "en // english",
-                                FainLanguage.ZH to "zh // 中文",
-                            ),
-                            selected = settings.language,
-                            onSelect = { language -> settingsViewModel.update { it.copy(language = language) } },
-                        )
-                    }
-
-                    AccordionSection(
-                        title = sectionStrings.otherSection,
-                        expanded = UserSettings.SECTION_OTHER in settings.accordionSections,
-                        onToggle = { settingsViewModel.toggleSection(UserSettings.SECTION_OTHER) },
-                    ) {
+                        if (isWideScreen) {
+                            TermCombobox(
+                                label = sectionStrings.asciiLabel,
+                                options = listOf(
+                                    true to sectionStrings.asciiOn,
+                                    false to sectionStrings.asciiOff,
+                                ),
+                                selected = settings.asciiWaves,
+                                onSelect = { enabled -> settingsViewModel.update { it.copy(asciiWaves = enabled) } },
+                            )
+                        }
                         CustomColorsEditor(
                             custom = settings.customColors,
                             strings = sectionStrings,
@@ -126,6 +129,19 @@ fun SettingsScreen(
                             onReset = {
                                 settingsViewModel.update { it.copy(customColors = CustomColors()) }
                             },
+                        )
+                    }
+
+                    SettingsSection(title = sectionStrings.languageSection) {
+                        TermCombobox(
+                            label = sectionStrings.langLabel,
+                            options = listOf(
+                                FainLanguage.RU to "ru // русский",
+                                FainLanguage.EN to "en // english",
+                                FainLanguage.ZH to "zh // 中文",
+                            ),
+                            selected = settings.language,
+                            onSelect = { language -> settingsViewModel.update { it.copy(language = language) } },
                         )
                     }
                 }
@@ -155,6 +171,27 @@ fun SettingsScreen(
                 modifier = Modifier.size(24.dp).clickable(onClick = onBack),
             )
         }
+    }
+}
+
+/** Обычная, всегда раскрытая секция настроек (как в типичных приложениях). */
+@Composable
+private fun SettingsSection(
+    title: String,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val colors = LocalFainColors.current
+    Column(modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+        Text(
+            text = title,
+            color = colors.textMain,
+            fontFamily = FontFamily.Monospace,
+            fontSize = 16.sp,
+            letterSpacing = 2.sp,
+            modifier = Modifier.padding(top = 22.dp, bottom = 14.dp),
+        )
+        content()
+        HorizontalDivider(color = colors.borderSubtle, modifier = Modifier.padding(top = 8.dp))
     }
 }
 
@@ -195,7 +232,10 @@ private fun CustomColorsEditor(
 
     CustomColorToken.entries.forEach { token ->
         Row(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClickLabel = strings.colorLabels[token]) { paletteToken = token }
+                .padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -205,26 +245,14 @@ private fun CustomColorsEditor(
                 fontSize = 12.sp,
                 modifier = Modifier.weight(1f),
             )
-            val raw = values[token].orEmpty()
-            val isValid = raw.isBlank() || HexColor.normalize(raw) != null
-            ColorSwatch(hex = values[token], onClick = { paletteToken = token })
-            Spacer(Modifier.width(8.dp))
-            BasicTextField(
-                value = raw,
-                onValueChange = { values = values + (token to it) },
-                singleLine = true,
-                textStyle = TextStyle(
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 13.sp,
-                    color = colors.textMain,
-                    textAlign = TextAlign.End,
-                ),
-                modifier = Modifier
-                    .width(130.dp)
-                    .background(colors.analysisBg)
-                    .border(1.dp, if (isValid) colors.borderSubtle else colors.textMain)
-                    .padding(horizontal = 8.dp, vertical = 6.dp),
+            Text(
+                text = HexColor.normalize(values[token]) ?: "—",
+                color = colors.textDim,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 11.sp,
+                modifier = Modifier.padding(end = 10.dp),
             )
+            ColorSwatch(hex = values[token])
         }
     }
 
@@ -250,11 +278,16 @@ private fun CustomColorsEditor(
     }
 
     paletteToken?.let { token ->
-        ColorPaletteDialog(
+        ColorPickerDialog(
             title = strings.paletteTitle,
-            current = values[token],
-            onPick = { hex ->
+            strings = strings,
+            initialHex = values[token],
+            onApply = { hex ->
                 values = values + (token to hex)
+                paletteToken = null
+            },
+            onClear = {
+                values = values.filterKeys { it != token }
                 paletteToken = null
             },
             onDismiss = { paletteToken = null },
@@ -262,19 +295,11 @@ private fun CustomColorsEditor(
     }
 }
 
-/** Набор цветов палитры: нейтрали тем + терминальные акценты. */
-private val PaletteColors = listOf(
-    "#000000", "#0A0A0A", "#1F1F1F", "#525252", "#85857F", "#9A9A9A",
-    "#CCCCCC", "#EAEAE2", "#F4F4F0", "#FFFFFF", "#FFB000", "#C88700",
-    "#33FF66", "#22B847", "#FF5555", "#FF79C6", "#8BE9FD", "#BD93F9",
-)
-
 @Composable
 private fun ColorSwatch(
     hex: String?,
-    onClick: () -> Unit,
-    selected: Boolean = false,
     size: Dp = 28.dp,
+    onClick: (() -> Unit)? = null,
 ) {
     val colors = LocalFainColors.current
     val parsed = HexColor.parse(hex)
@@ -282,48 +307,190 @@ private fun ColorSwatch(
         modifier = Modifier
             .size(size)
             .background(parsed?.let { Color(it) } ?: Color.Transparent)
-            .border(1.dp, if (selected) colors.textMain else colors.borderSubtle)
-            .clickable(onClickLabel = hex, onClick = onClick),
+            .border(1.dp, colors.borderSubtle)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
     )
 }
 
+private fun hexOf(hsv: HsvColor): String =
+    String.format(Locale.US, "#%06X", hsv.toArgb() and 0xFFFFFF)
+
+/**
+ * Нативный color picker в стиле приложения: квадрат насыщенность/яркость
+ * (тап и перетаскивание), ползунок оттенка и hex-поле для точного ввода.
+ */
 @Composable
-private fun ColorPaletteDialog(
+private fun ColorPickerDialog(
     title: String,
-    current: String?,
-    onPick: (String) -> Unit,
+    strings: SettingsStrings,
+    initialHex: String?,
+    onApply: (String) -> Unit,
+    onClear: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val colors = LocalFainColors.current
-    val normalizedCurrent = HexColor.normalize(current)
+    val initialHsv = remember {
+        HexColor.parse(initialHex)?.let { HsvColor.fromArgb(it) } ?: HsvColor(hue = 0f, saturation = 0f, value = 1f)
+    }
+    var hsv by remember { mutableStateOf(initialHsv) }
+    var hexText by remember { mutableStateOf(hexOf(initialHsv)) }
 
-    Dialog(onDismissRequest = onDismiss) {
-        Column(
-            modifier = Modifier
-                .background(colors.analysisBg)
-                .border(1.dp, colors.borderSubtle)
-                .padding(16.dp),
-        ) {
-            Text(
-                text = title,
-                color = colors.textDim,
-                fontFamily = FontFamily.Monospace,
-                fontSize = 12.sp,
-                letterSpacing = 1.5.sp,
-            )
-            Spacer(Modifier.height(12.dp))
-            PaletteColors.chunked(6).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    row.forEach { hex ->
-                        ColorSwatch(
-                            hex = hex,
-                            selected = hex == normalizedCurrent,
-                            onClick = { onPick(hex) },
-                        )
-                    }
+    fun commit(next: HsvColor) {
+        hsv = next
+        hexText = hexOf(next)
+    }
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = 380.dp)
+                    .background(colors.analysisBg)
+                    .border(1.dp, colors.borderSubtle)
+                    .padding(16.dp),
+            ) {
+                Text(
+                    text = title,
+                    color = colors.textDim,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 12.sp,
+                    letterSpacing = 1.5.sp,
+                )
+                Spacer(Modifier.height(12.dp))
+
+                SaturationValueSquare(
+                    hsv = hsv,
+                    onChange = { saturation, value ->
+                        commit(hsv.copy(saturation = saturation, value = value))
+                    },
+                )
+                Spacer(Modifier.height(10.dp))
+
+                HueSlider(hue = hsv.normalizedHue) { hue -> commit(hsv.copy(hue = hue)) }
+                Spacer(Modifier.height(12.dp))
+
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    ColorSwatch(hex = hexOf(hsv), size = 30.dp)
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        text = strings.pickerHexLabel,
+                        color = colors.textDim,
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 11.sp,
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    BasicTextField(
+                        value = hexText,
+                        onValueChange = { raw ->
+                            hexText = raw
+                            HexColor.parse(raw)?.let { hsv = HsvColor.fromArgb(it) }
+                        },
+                        singleLine = true,
+                        textStyle = TextStyle(
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 13.sp,
+                            color = colors.textMain,
+                        ),
+                        modifier = Modifier
+                            .weight(1f)
+                            .border(1.dp, colors.borderSubtle)
+                            .padding(horizontal = 8.dp, vertical = 6.dp),
+                    )
                 }
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(14.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                ) {
+                    TermButton(text = strings.pickerClear, onClick = onClear)
+                    Spacer(Modifier.width(10.dp))
+                    TermButton(
+                        text = strings.pickerDone,
+                        active = true,
+                        onClick = { onApply(hexOf(hsv)) },
+                    )
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun SaturationValueSquare(
+    hsv: HsvColor,
+    onChange: (saturation: Float, value: Float) -> Unit,
+) {
+    var boxSize by remember { mutableStateOf(IntSize.Zero) }
+    val hueColor = Color.hsv(hsv.normalizedHue, 1f, 1f)
+
+    fun update(position: Offset) {
+        if (boxSize.width == 0 || boxSize.height == 0) return
+        onChange(
+            (position.x / boxSize.width).coerceIn(0f, 1f),
+            (1f - position.y / boxSize.height).coerceIn(0f, 1f),
+        )
+    }
+
+    Canvas(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(180.dp)
+            .onSizeChanged { boxSize = it }
+            .pointerInput(hsv.normalizedHue) { detectTapGestures { update(it) } }
+            .pointerInput(hsv.normalizedHue) {
+                detectDragGestures { change, _ ->
+                    change.consume()
+                    update(change.position)
+                }
+            },
+    ) {
+        drawRect(Brush.horizontalGradient(listOf(Color.White, hueColor)))
+        drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black)))
+
+        val center = Offset(
+            x = hsv.normalizedSaturation * size.width,
+            y = (1f - hsv.normalizedValue) * size.height,
+        )
+        drawCircle(Color.Black, radius = 9.dp.toPx(), center = center, style = Stroke(3.dp.toPx()))
+        drawCircle(Color.White, radius = 9.dp.toPx(), center = center, style = Stroke(1.5.dp.toPx()))
+    }
+}
+
+@Composable
+private fun HueSlider(hue: Float, onChange: (hue: Float) -> Unit) {
+    var boxWidth by remember { mutableStateOf(0) }
+
+    fun update(x: Float) {
+        if (boxWidth > 0) onChange((x / boxWidth * 360f).coerceIn(0f, 359.9f))
+    }
+
+    Canvas(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(26.dp)
+            .onSizeChanged { boxWidth = it.width }
+            .pointerInput(Unit) { detectTapGestures { update(it.x) } }
+            .pointerInput(Unit) {
+                detectDragGestures { change, _ ->
+                    change.consume()
+                    update(change.position.x)
+                }
+            },
+    ) {
+        drawRect(
+            Brush.horizontalGradient(
+                listOf(Color.Red, Color.Yellow, Color.Green, Color.Cyan, Color.Blue, Color.Magenta, Color.Red)
+            )
+        )
+        val x = hue / 360f * size.width
+        val thumbWidth = 10.dp.toPx()
+        val topLeft = Offset(x - thumbWidth / 2f, 0f)
+        drawRect(Color.Black, topLeft = topLeft, size = Size(thumbWidth, size.height), style = Stroke(3.dp.toPx()))
+        drawRect(Color.White, topLeft = topLeft, size = Size(thumbWidth, size.height), style = Stroke(1.dp.toPx()))
     }
 }

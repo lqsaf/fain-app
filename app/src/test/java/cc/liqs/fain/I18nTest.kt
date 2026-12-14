@@ -22,10 +22,11 @@ class I18nTest {
                 strings.emptyFeed, strings.updated, strings.aiAnalysis, strings.analysisUnavailable,
                 strings.clickToMarkRead, strings.source, settings.title, settings.backToFeed,
                 settings.langLabel, settings.themeLabel, settings.interfaceSection,
-                settings.languageSection, settings.otherSection, settings.asciiLabel,
+                settings.languageSection, settings.asciiLabel,
                 settings.asciiOn, settings.asciiOff, settings.customColorsLabel,
                 settings.customColorsHint, settings.applyColors, settings.resetColors,
-                settings.savedToast, settings.paletteTitle, strings.time.justNow,
+                settings.savedToast, settings.paletteTitle, settings.pickerDone,
+                settings.pickerClear, settings.pickerHexLabel, strings.time.justNow,
             ).forEach { value ->
                 assertTrue("[$language] пустая строка", value.isNotBlank())
             }

@@ -66,13 +66,24 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun accordionTogglePersistsSectionState() {
+    fun sectionsAreAlwaysExpanded() {
         setContent()
-        composeRule.onNodeWithText("язык").performClick()
-        assertTrue(store.load().accordionSections.contains(UserSettings.SECTION_LANGUAGE))
+        // «прочее» больше нет: редактор цветов живёт внутри «интерфейса».
+        composeRule.onNodeWithText("// пользовательские цвета (в кэше)").assertIsDisplayed()
+        composeRule.onNodeWithText("// язык").assertIsDisplayed()
+    }
 
-        composeRule.onNodeWithText("язык").performClick()
-        assertTrue(!store.load().accordionSections.contains(UserSettings.SECTION_LANGUAGE))
+    @Test
+    fun colorRowOpensPaletteWithHexField() {
+        setContent()
+        composeRule.onNodeWithText("// палитра").assertDoesNotExist()
+
+        composeRule.onNodeWithText("фон").performClick()
+        composeRule.onNodeWithText("// палитра").assertIsDisplayed()
+        composeRule.onNodeWithText("// hex").assertIsDisplayed()
+
+        composeRule.onNodeWithText("готово").performClick()
+        composeRule.onNodeWithText("// палитра").assertDoesNotExist()
     }
 
     @Test
