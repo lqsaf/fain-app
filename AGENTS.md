@@ -26,10 +26,12 @@ Jetpack Compose) над веб-версией fain по адресу
 3. Все коммиты задачи (код, тесты, CHANGELOG.md, workflow) — только
    в своей ветке, логическими коммитами в принятом стиле репозитория
    (короткий английский imperative, один коммит = одна мысль).
-4. Перед созданием pull request обязательна локальная проверка
-   (CI на PR в репозитории нет): минимум `:app:testDebugUnitTest` +
-   `:app:assembleDebug`, а для релизных изменений также `:app:lintDebug`
-   и `:app:assembleRelease`. Что именно прогнано и результат — в описание PR.
+4. Перед созданием pull request обязательна локальная проверка:
+   минимум `:app:testDebugUnitTest` + `:app:assembleDebug`, а для релизных
+   изменений также `:app:lintDebug` и `:app:assembleRelease`. Дополнительно
+   на каждом PR автоматически гоняется CI (`.github/workflows/ci.yml`:
+   тесты, lint, debug и release-сборка) — мерж только с зелёным CI.
+   Что именно прогнано и результат — в описание PR.
 5. Pull request создаётся в `main`: заголовок — суть изменения,
    в описании — что сделано, как проверено, влияет ли изменение
    на версию/релиз. Бамп версии делается в ветке PR, но **тег до мержа
@@ -77,12 +79,14 @@ Jetpack Compose) над веб-версией fain по адресу
 | `app/src/main/res/xml/file_paths.xml` | Пути FileProvider; APK обновления лежит в `cacheDir/updates/`. |
 | `gradle/libs.versions.toml` | Каталог версий — единственный источник версий зависимостей. Не хардкодьте версии в `build.gradle.kts`. |
 | `.github/workflows/release.yml` | Сборка и публикация релиза по тегу `v*` (см. «Релиз»). |
+| `.github/workflows/ci.yml` | Проверки на каждом PR и push в `main`: unit-тесты, lint, debug и release (R8) сборка. |
 
 Тесты: только unit-тесты в `app/src/test/java/cc/liqs/fain/`
 (`UpdateCheckerTest` — про `isNewerVersion`; `UpdateFormattingTest` —
 про форматирующие хелперы диалога; `ExampleUnitTest` — шаблонный
-2+2). Инструментированные тесты — шаблонные. CI на push/PR **нет** —
-прогоняйте тесты локально перед каждым изменением.
+2+2). Инструментированные тесты — шаблонные. CI на PR и push в `main`
+настроен, но локальная проверка перед пушем всё равно обязательна:
+не гоняйте лишние циклы CI на заведомо сломанном коде.
 
 ## Стек
 
