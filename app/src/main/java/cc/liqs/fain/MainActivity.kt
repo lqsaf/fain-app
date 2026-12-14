@@ -270,7 +270,7 @@ fun FainWeb(
                         false
                     }
 
-                    loadUrl("https://lqsaf.github.io/fain/")
+                    loadUrl("https://free-autonomy-harness.github.io/fain/")
                 }.also { webView = it }
             }
         )
