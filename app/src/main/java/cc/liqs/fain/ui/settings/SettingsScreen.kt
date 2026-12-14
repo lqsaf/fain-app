@@ -73,7 +73,8 @@ import cc.liqs.fain.ui.i18n.SettingsStrings
 import cc.liqs.fain.ui.theme.LocalFainColors
 import cc.liqs.fain.ui.theme.LocalFainStrings
 import cc.liqs.fain.ui.theme.LocalUnscaledDensity
-import kotlinx.coroutines.delay
+import cc.liqs.fain.ui.theme.paletteFor
+import cc.liqs.fain.ui.theme.toTokenMap
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -112,7 +113,9 @@ fun SettingsScreen(
                             label = sectionStrings.themeLabel,
                             options = FainTheme.entries.map { it to sectionStrings.themes.getValue(it) },
                             selected = settings.theme,
-                            onSelect = { theme -> settingsViewModel.update { it.copy(theme = theme) } },
+                            onSelect = { theme ->
+                                settingsViewModel.update { it.copy(theme = theme, customColors = CustomColors()) }
+                            },
                         )
                         if (isWideScreen) {
                             TermCombobox(
@@ -131,6 +134,7 @@ fun SettingsScreen(
                             onScaleChange = { scale -> settingsViewModel.update { it.copy(uiScale = scale) } },
                         )
                         CustomColorsEditor(
+                            theme = settings.theme,
                             custom = settings.customColors,
                             strings = sectionStrings,
                             onApply = { colorsValue ->
@@ -247,21 +251,25 @@ private fun UiScaleSetting(
 
 @Composable
 private fun CustomColorsEditor(
+    theme: FainTheme,
     custom: CustomColors,
     strings: SettingsStrings,
     onApply: (CustomColors) -> Unit,
     onReset: () -> Unit,
 ) {
     val colors = LocalFainColors.current
-    var values by remember(custom) { mutableStateOf(custom.toMap()) }
-    var saved by remember { mutableStateOf(false) }
+    val themeValues = remember(theme) { paletteFor(theme).toTokenMap() }
+    var values by remember { mutableStateOf(paletteFor(theme, custom).toTokenMap()) }
     var paletteToken by remember { mutableStateOf<CustomColorToken?>(null) }
 
-    LaunchedEffect(saved) {
-        if (saved) {
-            delay(900)
-            saved = false
-        }
+    // Смена темы или сброс (custom пуст) возвращают поля к палитре темы.
+    LaunchedEffect(theme, custom) {
+        if (custom.isEmpty) values = themeValues
+    }
+
+    fun commit(next: Map<CustomColorToken, String>) {
+        values = next
+        onApply(CustomColors.fromHexDelta(themeValues, next))
     }
 
     Text(
@@ -311,17 +319,9 @@ private fun CustomColorsEditor(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         TermButton(
-            text = if (saved) strings.savedToast else strings.applyColors,
-            active = true,
-            onClick = {
-                onApply(CustomColors.fromMap(values))
-                saved = true
-            },
-        )
-        TermButton(
             text = strings.resetColors,
             onClick = {
-                values = emptyMap()
+                values = themeValues
                 onReset()
             },
         )
@@ -333,11 +333,11 @@ private fun CustomColorsEditor(
             strings = strings,
             initialHex = values[token],
             onApply = { hex ->
-                values = values + (token to hex)
+                commit(values + (token to hex))
                 paletteToken = null
             },
             onClear = {
-                values = values.filterKeys { it != token }
+                commit(values + (token to themeValues[token].orEmpty()))
                 paletteToken = null
             },
             onDismiss = { paletteToken = null },
