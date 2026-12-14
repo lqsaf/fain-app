@@ -133,16 +133,20 @@ fun FeedScreen(
             state = pullState,
             modifier = Modifier.fillMaxSize(),
             indicator = {
+                // Индикатор живёт за верхней кромкой и выезжает вниз по мере
+                // натяжения; в покое полностью скрыт, при обновлении крутится.
+                val fraction = if (state.refreshing) 1f else pullState.distanceFraction.coerceIn(0f, 1f)
                 Icon(
                     painter = painterResource(R.drawable.fain_logo),
                     contentDescription = null,
                     tint = colors.textMain,
                     modifier = Modifier
                         .align(Alignment.TopCenter)
-                        .padding(top = 12.dp)
                         .size(42.dp)
                         .graphicsLayer {
-                            rotationZ = if (state.refreshing) spinAngle else pullState.distanceFraction * 180f
+                            translationY = (fraction * 64.dp.toPx()) - 52.dp.toPx()
+                            alpha = fraction
+                            rotationZ = if (state.refreshing) spinAngle else fraction * 180f
                         },
                 )
             },
@@ -242,7 +246,6 @@ fun FeedScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(colors.panelBg)
                     .statusBarsPadding()
                     .padding(horizontal = 20.dp, vertical = 14.dp),
                 horizontalArrangement = Arrangement.End,
