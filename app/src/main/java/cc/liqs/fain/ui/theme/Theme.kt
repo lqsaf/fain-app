@@ -8,13 +8,23 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Density
+import cc.liqs.fain.data.model.FainFont
 import cc.liqs.fain.data.model.UserSettings
 import cc.liqs.fain.ui.i18n.Strings
 import cc.liqs.fain.ui.i18n.stringsFor
 
 val LocalFainColors = staticCompositionLocalOf { DarkPalette }
 val LocalFainStrings = staticCompositionLocalOf<Strings> { stringsFor(cc.liqs.fain.data.model.FainLanguage.RU) }
+val LocalFainFontFamily = staticCompositionLocalOf<FontFamily> { FontFamily.Monospace }
+
+fun FainFont.toFontFamily(): FontFamily = when (this) {
+    FainFont.MONO -> FontFamily.Monospace
+    FainFont.SANS -> FontFamily.SansSerif
+    FainFont.SERIF -> FontFamily.Serif
+    FainFont.CURSIVE -> FontFamily.Cursive
+}
 
 /**
  * Плотность без учёта пользовательского масштаба. Нужна элементам,
@@ -32,6 +42,8 @@ fun FainTheme(
         paletteFor(settings.theme, settings.customColors)
     }
     val strings = remember(settings.language) { stringsFor(settings.language) }
+    val fontFamily = remember(settings.font) { settings.font.toFontFamily() }
+    val typography = remember(fontFamily) { fainTypography(fontFamily) }
 
     val colorScheme = if (palette.isLight) {
         lightColorScheme(
@@ -74,10 +86,11 @@ fun FainTheme(
         LocalFainStrings provides strings,
         LocalDensity provides scaledDensity,
         LocalUnscaledDensity provides baseDensity,
+        LocalFainFontFamily provides fontFamily,
     ) {
         MaterialTheme(
             colorScheme = colorScheme,
-            typography = Typography,
+            typography = typography,
             content = content,
         )
     }

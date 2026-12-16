@@ -22,7 +22,7 @@ class I18nTest {
                 strings.emptyFeed, strings.updated, strings.aiAnalysis, strings.analysisUnavailable,
                 strings.clickToMarkRead, strings.source, settings.title, settings.backToFeed,
                 settings.langLabel, settings.themeLabel, settings.interfaceSection,
-                settings.languageSection, settings.asciiLabel, settings.uiScaleLabel,
+                settings.languageSection, settings.asciiLabel, settings.uiScaleLabel, settings.fontLabel,
                 settings.asciiOn, settings.asciiOff, settings.customColorsLabel,
                 settings.customColorsHint, settings.applyColors, settings.resetColors,
                 settings.savedToast, settings.paletteTitle, settings.pickerDone,
@@ -37,6 +37,9 @@ class I18nTest {
             }
             FainTheme.entries.forEach { theme ->
                 assertTrue("[$language] нет темы $theme", settings.themes[theme]?.isNotBlank() == true)
+            }
+            cc.liqs.fain.data.model.FainFont.entries.forEach { font ->
+                assertTrue("[$language] нет шрифта $font", settings.fonts[font]?.isNotBlank() == true)
             }
             CustomColorToken.entries.forEach { token ->
                 assertTrue("[$language] нет подписи цвета $token", settings.colorLabels[token]?.isNotBlank() == true)

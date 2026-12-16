@@ -77,7 +77,7 @@ single-activity) с лентой AI-новостей в терминальном
 | `FainServices.kt` | Ручной Service Locator: `SettingsStore`, `NewsRepository`. |
 | `data/model/NewsModels.kt` | `NewsItem`, `NewsFeed`, `CachedFeed`, lenient-сериализатор id. |
 | `data/model/UserSettings.kt` | `UserSettings`, `FainTheme`, `FainLanguage`, `CustomColors`, `HexColor`. |
-| `data/local/SettingsStore.kt` | SharedPreferences: тема, язык, ASCII, масштаб интерфейса, пользовательские цвета. |
+| `data/local/SettingsStore.kt` | SharedPreferences: тема, язык, шрифт, ASCII, масштаб интерфейса, пользовательские цвета. |
 | `data/local/ReadIdsStore.kt` | Прочитанные id с TTL 30 дней. |
 | `data/local/NewsCacheStore.kt` | JSON-файл кэша ленты в `filesDir` (atomic write). |
 | `data/remote/NewsApi.kt` | `HttpURLConnection`: GET news.json, таймауты, ручные редиректы. |
@@ -90,7 +90,7 @@ single-activity) с лентой AI-новостей в терминальном
 | `domain/IsoTime.kt` | ISO-8601 → millis без java.time (minSdk 24), строгий разбор. |
 | `domain/HsvColor.kt`, `domain/SliderMath.kt`, `domain/NewItems.kt` | Чистая математика палитры, привязки ползунков и отбора новых новостей (всё покрыто unit-тестами). |
 | `ui/i18n/Strings.kt` | Полные словари ru/en/zh (порт `I18N` из веба). |
-| `ui/theme/{Color,Theme,Type}.kt` | 4 палитры по 11 токенов, `FainTheme` (CompositionLocal, масштаб через `LocalDensity`), моноширинная типографика. |
+| `ui/theme/{Color,Theme,Type}.kt` | 4 палитры по 11 токенов, `FainTheme` (CompositionLocals: цвета, строки, шрифт `LocalFainFontFamily`, масштаб через `LocalDensity`), типографика от выбранного шрифта. |
 | `ui/components/…` | `TermButton`, `TermCombobox` (стилизованное меню), `StatusLine`, `NewsCard`, `FeedHeader/Footer`, `AsciiWavesOverlay`. |
 | `ui/feed/{FeedScreen,FeedViewModel}.kt` | Лента и её состояние (кэш → сеть → merge) + тихий опрос раз в 10 секунд, пока экран активен. |
 | `ui/settings/{SettingsScreen,SettingsViewModel}.kt` | Настройки: несворачиваемые секции, тема, язык, ASCII (только на широких экранах), редактор цветов с HSV-палитрой. |
@@ -215,6 +215,10 @@ keystore, `local.properties` и содержимое секретов.
 - Уведомления о новых новостях работают только пока приложение открыто
   (опрос ленты привязан к RESUMED) и только с разрешением POST_NOTIFICATIONS
   на Android 13+; не более 3 уведомлений за один опрос.
+- Шрифт: только системные generic-семейства (моно/системный/с засечками/
+  рукописный), свои шрифты в APK не встроены. ASCII-волны и прогресс-бар
+  загрузки намеренно остаются моноширинными (сетка символов), остальной UI
+  использует `LocalFainFontFamily`.
 - Пользовательские цвета: редактор показывает действующую палитру темы,
   override-ом считается только отличие от неё (`CustomColors.fromHexDelta`),
   поэтому любое изменённое поле = пользовательская тема. Выбор темы очищает
@@ -239,7 +243,7 @@ keystore, `local.properties` и содержимое секретов.
 - [ ] Раскрытие ИИ-анализа по заголовку, клик по описанию скрывает карточку,
       пустая лента → «все новости прочитаны».
 - [ ] Группы времени и относительное время обновления корректны.
-- [ ] Переключение всех 4 тем и 3 языков, сохранение после перезапуска.
+- [ ] Переключение всех 4 тем, 4 шрифтов и 3 языков, сохранение после перезапуска.
 - [ ] Редактор цветов: палитра (квадрат + ползунок оттенка + hex), применить,
       сбросить, сохранение после перезапуска.
 - [ ] Ползунок масштаба интерфейса 80–140%: строго шаг 5% (80/85/…/140),

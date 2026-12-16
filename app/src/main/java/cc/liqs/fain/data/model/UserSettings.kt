@@ -15,6 +15,19 @@ enum class FainTheme(val storageValue: String) {
     }
 }
 
+/** Семейство шрифта интерфейса: только системные generic-семейства. */
+enum class FainFont(val storageValue: String) {
+    MONO("mono"),
+    SANS("sans"),
+    SERIF("serif"),
+    CURSIVE("cursive");
+
+    companion object {
+        fun fromStorage(value: String?): FainFont =
+            entries.firstOrNull { it.storageValue == value } ?: MONO
+    }
+}
+
 enum class FainLanguage(val code: String, val locale: Locale) {
     RU("ru", Locale.Builder().setLanguage("ru").setRegion("RU").build()),
     EN("en", Locale.US),
@@ -119,6 +132,7 @@ data class UserSettings(
     val asciiWaves: Boolean = true,
     val customColors: CustomColors = CustomColors(),
     val uiScale: Float = DEFAULT_UI_SCALE,
+    val font: FainFont = FainFont.MONO,
 ) {
     companion object {
         const val MIN_UI_SCALE = 0.8f

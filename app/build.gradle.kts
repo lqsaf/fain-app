@@ -14,8 +14,8 @@ android {
         applicationId = "cc.liqs.fain"
         minSdk = 24
         targetSdk = 37
-        versionCode = 16
-        versionName = "1.4.1"
+        versionCode = 17
+        versionName = "1.5.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

@@ -51,6 +51,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import java.io.File
 import java.util.Locale
+import cc.liqs.fain.ui.theme.LocalFainFontFamily
 
 enum class UpdateDialogState {
     DETAILS,
@@ -248,7 +249,7 @@ private fun UpdateDialogLayout(
 
                 Text(
                     text = headerTag,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = LocalFainFontFamily.current,
                     fontSize = 12.sp,
                     color = textDim,
                     letterSpacing = 2.sp
@@ -258,7 +259,7 @@ private fun UpdateDialogLayout(
 
                 Text(
                     text = "fain ${updateInfo.latestVersion}",
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = LocalFainFontFamily.current,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     color = textMain,
@@ -286,7 +287,7 @@ private fun UpdateDialogLayout(
 
                 Text(
                     text = subtitleText,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = LocalFainFontFamily.current,
                     fontSize = 12.sp,
                     color = textMuted,
                     letterSpacing = 0.5.sp
@@ -307,7 +308,7 @@ private fun UpdateDialogLayout(
                                 Column {
                                     Text(
                                         text = "ЧТО НОВОГО:",
-                                        fontFamily = FontFamily.Monospace,
+                                        fontFamily = LocalFainFontFamily.current,
                                         fontSize = 11.sp,
                                         color = textDim,
                                         letterSpacing = 1.5.sp,
@@ -319,7 +320,7 @@ private fun UpdateDialogLayout(
                                     val scrollState = rememberScrollState()
                                     Text(
                                         text = cleanReleaseNotes(updateInfo.releaseNotes),
-                                        fontFamily = FontFamily.Monospace,
+                                        fontFamily = LocalFainFontFamily.current,
                                         fontSize = 13.sp,
                                         color = textMuted,
                                         lineHeight = 18.sp,
@@ -383,7 +384,7 @@ private fun UpdateDialogLayout(
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Text(
                                     text = "загрузка apk напрямую...",
-                                    fontFamily = FontFamily.Monospace,
+                                    fontFamily = LocalFainFontFamily.current,
                                     fontSize = 11.sp,
                                     color = textDim
                                 )
@@ -419,7 +420,7 @@ private fun UpdateDialogLayout(
                         ) {
                             Text(
                                 text = "для завершения установки разрешите fain установку приложений в системных настройках.",
-                                fontFamily = FontFamily.Monospace,
+                                fontFamily = LocalFainFontFamily.current,
                                 fontSize = 12.sp,
                                 color = textMuted,
                                 lineHeight = 17.sp
@@ -467,7 +468,7 @@ private fun UpdateDialogLayout(
                         ) {
                             Text(
                                 text = "обновление скачано. если системный установщик не открылся, нажмите [установить].",
-                                fontFamily = FontFamily.Monospace,
+                                fontFamily = LocalFainFontFamily.current,
                                 fontSize = 12.sp,
                                 color = textMuted,
                                 lineHeight = 17.sp
@@ -515,7 +516,7 @@ private fun UpdateDialogLayout(
                         ) {
                             Text(
                                 text = "не удалось скачать apk. проверьте подключение или откройте страницу релиза в браузере.",
-                                fontFamily = FontFamily.Monospace,
+                                fontFamily = LocalFainFontFamily.current,
                                 fontSize = 12.sp,
                                 color = textMuted,
                                 lineHeight = 17.sp
@@ -582,7 +583,7 @@ private fun TermButton(
     ) {
         Text(
             text = text,
-            fontFamily = FontFamily.Monospace,
+            fontFamily = LocalFainFontFamily.current,
             fontSize = 13.sp,
             color = textColor,
             letterSpacing = 0.8.sp,

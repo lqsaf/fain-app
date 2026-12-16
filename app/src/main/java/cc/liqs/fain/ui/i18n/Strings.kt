@@ -1,6 +1,7 @@
 package cc.liqs.fain.ui.i18n
 
 import cc.liqs.fain.data.model.CustomColorToken
+import cc.liqs.fain.data.model.FainFont
 import cc.liqs.fain.data.model.FainLanguage
 import cc.liqs.fain.data.model.FainTheme
 import cc.liqs.fain.domain.TimeBuckets
@@ -22,6 +23,8 @@ data class SettingsStrings(
     val themes: Map<FainTheme, String>,
     val asciiLabel: String,
     val uiScaleLabel: String,
+    val fontLabel: String,
+    val fonts: Map<FainFont, String>,
     val asciiOn: String,
     val asciiOff: String,
     val customColorsLabel: String,
@@ -109,6 +112,13 @@ private val RU = Strings(
         ),
         asciiLabel = "// боковые ascii-волны",
         uiScaleLabel = "// масштаб интерфейса",
+        fontLabel = "// шрифт",
+        fonts = mapOf(
+            FainFont.MONO to "моноширинный",
+            FainFont.SANS to "системный",
+            FainFont.SERIF to "с засечками",
+            FainFont.CURSIVE to "рукописный",
+        ),
         asciiOn = "вкл",
         asciiOff = "выкл",
         customColorsLabel = "// пользовательские цвета (в кэше)",
@@ -175,6 +185,13 @@ private val EN = Strings(
         ),
         asciiLabel = "// side ascii waves",
         uiScaleLabel = "// interface scale",
+        fontLabel = "// font",
+        fonts = mapOf(
+            FainFont.MONO to "monospace",
+            FainFont.SANS to "system",
+            FainFont.SERIF to "serif",
+            FainFont.CURSIVE to "cursive",
+        ),
         asciiOn = "on",
         asciiOff = "off",
         customColorsLabel = "// custom colors (cached)",
@@ -241,6 +258,13 @@ private val ZH = Strings(
         ),
         asciiLabel = "// 侧边 ascii 波形",
         uiScaleLabel = "// 界面缩放",
+        fontLabel = "// 字体",
+        fonts = mapOf(
+            FainFont.MONO to "等宽",
+            FainFont.SANS to "系统",
+            FainFont.SERIF to "衬线",
+            FainFont.CURSIVE to "手写",
+        ),
         asciiOn = "开启",
         asciiOff = "关闭",
         customColorsLabel = "// 自定义颜色 (本地缓存)",

@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cc.liqs.fain.R
 import cc.liqs.fain.ui.theme.LocalFainColors
+import cc.liqs.fain.ui.theme.LocalFainFontFamily
 
 /**
  * Хедер ленты: логотип fain с анимацией вращения (2.8s, пауза в конце),
@@ -110,7 +111,7 @@ fun FeedFooter(
             Text(
                 text = "$updatedLabel $updatedText",
                 color = colors.textDim,
-                fontFamily = FontFamily.Monospace,
+                fontFamily = LocalFainFontFamily.current,
                 fontSize = 11.sp,
                 letterSpacing = 0.5.sp,
             )

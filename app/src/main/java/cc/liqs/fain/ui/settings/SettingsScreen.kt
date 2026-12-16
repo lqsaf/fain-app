@@ -61,6 +61,7 @@ import androidx.compose.ui.window.DialogProperties
 import cc.liqs.fain.R
 import cc.liqs.fain.data.model.CustomColorToken
 import cc.liqs.fain.data.model.CustomColors
+import cc.liqs.fain.data.model.FainFont
 import cc.liqs.fain.data.model.FainLanguage
 import cc.liqs.fain.data.model.FainTheme
 import cc.liqs.fain.data.model.HexColor
@@ -77,6 +78,7 @@ import cc.liqs.fain.ui.theme.paletteFor
 import cc.liqs.fain.ui.theme.toTokenMap
 import java.util.Locale
 import kotlin.math.roundToInt
+import cc.liqs.fain.ui.theme.LocalFainFontFamily
 
 private const val WIDE_SCREEN_DP = 1120
 
@@ -117,6 +119,13 @@ fun SettingsScreen(
                                 settingsViewModel.update { it.copy(theme = theme, customColors = CustomColors()) }
                             },
                         )
+                        TermCombobox(
+                            label = sectionStrings.fontLabel,
+                            options = FainFont.entries.map { it to sectionStrings.fonts.getValue(it) },
+                            selected = settings.font,
+                            onSelect = { font -> settingsViewModel.update { it.copy(font = font) } },
+                        )
+                        FontPreview()
                         if (isWideScreen) {
                             TermCombobox(
                                 label = sectionStrings.asciiLabel,
@@ -172,7 +181,7 @@ fun SettingsScreen(
             Text(
                 text = sectionStrings.backToFeed,
                 color = colors.textDim,
-                fontFamily = FontFamily.Monospace,
+                fontFamily = LocalFainFontFamily.current,
                 fontSize = 13.sp,
                 letterSpacing = 1.sp,
                 modifier = Modifier.clickable(onClick = onBack).padding(4.dp),
@@ -199,13 +208,34 @@ private fun SettingsSection(
         Text(
             text = title,
             color = colors.textMain,
-            fontFamily = FontFamily.Monospace,
+            fontFamily = LocalFainFontFamily.current,
             fontSize = 16.sp,
             letterSpacing = 2.sp,
             modifier = Modifier.padding(top = 22.dp, bottom = 14.dp),
         )
         content()
         HorizontalDivider(color = colors.borderSubtle, modifier = Modifier.padding(top = 8.dp))
+    }
+}
+
+/** Живое превью выбранного шрифта в рамке терминального стиля. */
+@Composable
+private fun FontPreview() {
+    val colors = LocalFainColors.current
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 18.dp)
+            .background(colors.analysisBg)
+            .border(1.dp, colors.borderSubtle)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+    ) {
+        Text(
+            text = "fain · free ai news · 0123456789",
+            color = colors.textMain,
+            fontFamily = LocalFainFontFamily.current,
+            fontSize = 14.sp,
+        )
     }
 }
 
@@ -228,14 +258,14 @@ private fun UiScaleSetting(
                 Text(
                     text = label,
                     color = colors.textDim,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = LocalFainFontFamily.current,
                     fontSize = 12.sp,
                     letterSpacing = 1.5.sp,
                 )
                 Text(
                     text = "${UserSettings.uiScalePercent(scale)}%",
                     color = colors.textMain,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = LocalFainFontFamily.current,
                     fontSize = 13.sp,
                 )
             }
@@ -275,14 +305,14 @@ private fun CustomColorsEditor(
     Text(
         text = strings.customColorsLabel,
         color = colors.textDim,
-        fontFamily = FontFamily.Monospace,
+        fontFamily = LocalFainFontFamily.current,
         fontSize = 12.sp,
         letterSpacing = 1.5.sp,
     )
     Text(
         text = strings.customColorsHint,
         color = colors.textDim,
-        fontFamily = FontFamily.Monospace,
+        fontFamily = LocalFainFontFamily.current,
         fontSize = 11.sp,
         lineHeight = 16.sp,
         modifier = Modifier.padding(top = 6.dp, bottom = 12.dp),
@@ -299,14 +329,14 @@ private fun CustomColorsEditor(
             Text(
                 text = strings.colorLabels[token] ?: token.name.lowercase(),
                 color = colors.textMuted,
-                fontFamily = FontFamily.Monospace,
+                fontFamily = LocalFainFontFamily.current,
                 fontSize = 12.sp,
                 modifier = Modifier.weight(1f),
             )
             Text(
                 text = HexColor.normalize(values[token]) ?: "—",
                 color = colors.textDim,
-                fontFamily = FontFamily.Monospace,
+                fontFamily = LocalFainFontFamily.current,
                 fontSize = 11.sp,
                 modifier = Modifier.padding(end = 10.dp),
             )
@@ -406,7 +436,7 @@ private fun ColorPickerDialog(
                 Text(
                     text = title,
                     color = colors.textDim,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = LocalFainFontFamily.current,
                     fontSize = 12.sp,
                     letterSpacing = 1.5.sp,
                 )
@@ -429,7 +459,7 @@ private fun ColorPickerDialog(
                     Text(
                         text = strings.pickerHexLabel,
                         color = colors.textDim,
-                        fontFamily = FontFamily.Monospace,
+                        fontFamily = LocalFainFontFamily.current,
                         fontSize = 11.sp,
                     )
                     Spacer(Modifier.width(8.dp))
@@ -441,7 +471,7 @@ private fun ColorPickerDialog(
                         },
                         singleLine = true,
                         textStyle = TextStyle(
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = LocalFainFontFamily.current,
                             fontSize = 13.sp,
                             color = colors.textMain,
                         ),
