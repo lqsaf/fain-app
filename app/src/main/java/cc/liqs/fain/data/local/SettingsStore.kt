@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import cc.liqs.fain.data.model.CustomColors
+import cc.liqs.fain.data.model.FainFont
 import cc.liqs.fain.data.model.FainLanguage
 import cc.liqs.fain.data.model.FainTheme
 import cc.liqs.fain.data.model.HexColor
@@ -31,6 +32,7 @@ class SettingsStore(
             uiScale = UserSettings.sanitizeUiScale(
                 prefs.getFloat(KEY_UI_SCALE, UserSettings.DEFAULT_UI_SCALE)
             ),
+            font = FainFont.fromStorage(prefs.getString(KEY_FONT, null)),
         )
     }
 
@@ -40,6 +42,7 @@ class SettingsStore(
             putString(KEY_THEME, settings.theme.storageValue)
             putBoolean(KEY_ASCII, settings.asciiWaves)
             putFloat(KEY_UI_SCALE, UserSettings.sanitizeUiScale(settings.uiScale))
+            putString(KEY_FONT, settings.font.storageValue)
             writeCustomColors(this, settings.customColors)
         }
     }
@@ -82,6 +85,7 @@ class SettingsStore(
         private const val KEY_THEME = "theme"
         private const val KEY_ASCII = "ascii_waves"
         private const val KEY_UI_SCALE = "ui_scale"
+        private const val KEY_FONT = "font_family"
         private const val KEY_COLOR_PREFIX = "color_"
     }
 }

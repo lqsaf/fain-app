@@ -2,6 +2,7 @@ package cc.liqs.fain.model
 
 import cc.liqs.fain.data.model.CustomColorToken
 import cc.liqs.fain.data.model.CustomColors
+import cc.liqs.fain.data.model.FainFont
 import cc.liqs.fain.data.model.FainLanguage
 import cc.liqs.fain.data.model.FainTheme
 import cc.liqs.fain.data.model.HexColor
@@ -95,6 +96,13 @@ class UserSettingsTest {
         assertEquals(105, UserSettings.uiScalePercent(1.05f))
         assertEquals(80, UserSettings.uiScalePercent(0.1f))
         assertEquals(140, UserSettings.uiScalePercent(5f))
+    }
+
+    @Test
+    fun fontFallsBackToMonoForUnknownValue() {
+        assertEquals(FainFont.MONO, FainFont.fromStorage(null))
+        assertEquals(FainFont.MONO, FainFont.fromStorage("comic"))
+        assertEquals(FainFont.SERIF, FainFont.fromStorage("serif"))
     }
 
     @Test

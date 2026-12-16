@@ -63,6 +63,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlin.math.abs
+import cc.liqs.fain.ui.theme.LocalFainFontFamily
 
 @Composable
 fun FeedScreen(
@@ -163,7 +164,7 @@ fun FeedScreen(
                         Text(
                             text = strings.bucketLabel(bucket),
                             color = colors.textDim,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = LocalFainFontFamily.current,
                             fontSize = 12.sp,
                             letterSpacing = 2.sp,
                             textAlign = TextAlign.Center,

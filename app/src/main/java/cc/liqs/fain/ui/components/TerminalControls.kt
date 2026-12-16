@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cc.liqs.fain.domain.snapSliderValue
 import cc.liqs.fain.ui.theme.LocalFainColors
+import cc.liqs.fain.ui.theme.LocalFainFontFamily
 
 /** Порт .term-btn: терминальная кнопка в квадратной рамке. */
 @Composable
@@ -62,7 +63,7 @@ fun TermButton(
     ) {
         Text(
             text = text,
-            fontFamily = FontFamily.Monospace,
+            fontFamily = LocalFainFontFamily.current,
             fontSize = 13.sp,
             color = if (active) colors.background else colors.textMuted,
             letterSpacing = 0.8.sp,
@@ -105,7 +106,7 @@ fun <T> TermCombobox(
                 Text(
                     text = label,
                     color = colors.textDim,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = LocalFainFontFamily.current,
                     fontSize = 12.sp,
                     letterSpacing = 1.5.sp,
                     maxLines = 1,
@@ -114,7 +115,7 @@ fun <T> TermCombobox(
                 Text(
                     text = selectedLabel,
                     color = colors.textMain,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = LocalFainFontFamily.current,
                     fontSize = 13.sp,
                     letterSpacing = 0.8.sp,
                     maxLines = 1,
@@ -148,14 +149,14 @@ fun <T> TermCombobox(
                         Text(
                             text = if (isSelected) "›" else " ",
                             color = colors.textMain,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = LocalFainFontFamily.current,
                             fontSize = 13.sp,
                             modifier = Modifier.width(14.dp),
                         )
                         Text(
                             text = text,
                             color = if (isSelected) colors.textMain else colors.textMuted,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = LocalFainFontFamily.current,
                             fontSize = 13.sp,
                             letterSpacing = 0.8.sp,
                         )

@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.sp
 import cc.liqs.fain.data.model.NewsItem
 import cc.liqs.fain.ui.i18n.Strings
 import cc.liqs.fain.ui.theme.LocalFainColors
+import cc.liqs.fain.ui.theme.LocalFainFontFamily
 
 /**
  * Порт карточки .news-item: тег → заголовок (раскрывает ИИ-анализ) →
@@ -60,7 +61,7 @@ fun NewsCard(
             Text(
                 text = item.displayTitle,
                 color = colors.textMain,
-                fontFamily = FontFamily.Monospace,
+                fontFamily = LocalFainFontFamily.current,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold,
                 lineHeight = 22.sp,
@@ -90,14 +91,14 @@ fun NewsCard(
                         Text(
                             text = strings.aiAnalysis.uppercase(),
                             color = colors.textDim,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = LocalFainFontFamily.current,
                             fontSize = 10.sp,
                             letterSpacing = 1.5.sp,
                         )
                         Text(
                             text = item.analysis?.takeIf { it.isNotBlank() } ?: strings.analysisUnavailable,
                             color = colors.analysisText,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = LocalFainFontFamily.current,
                             fontSize = 13.sp,
                             lineHeight = 19.sp,
                             modifier = Modifier.padding(top = 4.dp),
@@ -109,7 +110,7 @@ fun NewsCard(
             Text(
                 text = item.displaySummary,
                 color = colors.textMuted,
-                fontFamily = FontFamily.Monospace,
+                fontFamily = LocalFainFontFamily.current,
                 fontSize = 14.sp,
                 lineHeight = 22.sp,
                 modifier = Modifier
@@ -126,7 +127,7 @@ fun NewsCard(
                 Text(
                     text = strings.source,
                     color = colors.textDim,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = LocalFainFontFamily.current,
                     fontSize = 11.sp,
                     letterSpacing = 0.5.sp,
                     modifier = Modifier.clickable(onClick = onOpenSource),
