@@ -93,7 +93,7 @@ single-activity) с лентой AI-новостей в терминальном
 | `ui/i18n/Strings.kt` | Полные словари ru/en/zh (порт `I18N` из веба). |
 | `ui/theme/{Color,Theme,Type}.kt` | 4 палитры по 11 токенов, `FainTheme` (CompositionLocals: цвета, строки, шрифт `LocalFainFontFamily`, масштаб через `LocalDensity`), типографика от выбранного шрифта. |
 | `ui/components/…` | `TermButton`, `TermCombobox` (стилизованное меню), `StatusLine`, `NewsCard`, `FeedHeader/Footer`, `AsciiWavesOverlay`. |
-| `ui/feed/{FeedScreen,FeedViewModel}.kt` | Лента и её состояние (кэш → сеть → merge) + тихий опрос раз в 10 секунд, плашка «к новым», закладки/фильтр, свайпы, share и deep link. |
+| `ui/feed/{FeedScreen,FeedViewModel}.kt` | Лента и её состояние (кэш → сеть → merge) + тихий опрос раз в 10 секунд, плашка «к новым», закладки (кнопка в топбаре слева + ★ на карточке), share и deep link. |
 | `ui/settings/{SettingsScreen,SettingsViewModel}.kt` | Настройки: несворачиваемые секции, тема, язык, ASCII (только на широких экранах), редактор цветов с HSV-палитрой. |
 | `ui/UpdateChecker.kt`, `ui/UpdateDialog.kt` | Проверка и установка обновлений APK через GitHub Releases; notes из API или atom-фида. |
 | `ui/notifications/NewsNotifier.kt` | Системные уведомления о новых новостях (канал `fain_news`, разрешение POST_NOTIFICATIONS). |
@@ -225,7 +225,7 @@ keystore, `local.properties` и содержимое секретов.
 - Deep link из уведомления открывает новость по `EXTRA_NEWS_ID`
   (MainActivity, `launchMode=singleTop`): раскрывает анализ и скроллит.
   Если новость уже прочитана/удалена, ссылка просто открывает ленту.
-- Свайпы: влево — прочитано, вправо — закладка (жест проверяется только на устройстве).
+- Свайпы по карточкам убраны в v1.7.1: жест закладки «замирал», а карточка исчезала раньше конца свайпа. Действия явные: ★/☆ на карточке, кнопка закладок в топбаре слева, тап по описанию = прочитано. Не возвращайте свайпы без явной задачи.
 - Индикатора pull-to-refresh больше нет (удалён в v1.1.0): не возвращайте
   его без явной задачи.
 - Масштаб интерфейса (80–140%) реализован переопределением `LocalDensity`

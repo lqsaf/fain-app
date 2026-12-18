@@ -25,10 +25,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
-import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -148,7 +145,7 @@ fun FeedScreen(
             onDeepLinkConsumed()
             return@LaunchedEffect
         }
-        val index = FeedView.lazyIndexFor(groups, id, leadingItems = 2)
+        val index = FeedView.lazyIndexFor(groups, id, leadingItems = 1)
         if (index != null) {
             openAnalysisIds = openAnalysisIds + id
             listState.animateScrollToItem(index)
@@ -197,35 +194,6 @@ fun FeedScreen(
                 }
             }
 
-            if (state.items.isNotEmpty()) {
-                item(key = "filter") {
-                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-                        Row(
-                            modifier = Modifier
-                                .widthIn(max = 680.dp)
-                                .fillMaxWidth()
-                                .padding(horizontal = 20.dp, vertical = 4.dp),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            TermButton(
-                                text = strings.allNews,
-                                active = !state.bookmarksOnly,
-                                onClick = { viewModel.setBookmarksOnly(false) },
-                            )
-                            TermButton(
-                                text = if (state.bookmarks.isEmpty()) {
-                                    strings.bookmarks
-                                } else {
-                                    "${strings.bookmarks} ${state.bookmarks.size}"
-                                },
-                                active = state.bookmarksOnly,
-                                onClick = { viewModel.setBookmarksOnly(true) },
-                            )
-                        }
-                    }
-                }
-            }
-
             when {
                 state.items.isEmpty() -> item(key = "status") {
                     StatusLine(
@@ -258,7 +226,7 @@ fun FeedScreen(
                         )
                     }
                     items(bucketItems, key = { it.id }) { item ->
-                        SwipeableNewsCard(
+                        NewsCard(
                             item = item,
                             strings = strings,
                             analysisOpen = item.id in openAnalysisIds,
@@ -340,9 +308,20 @@ fun FeedScreen(
                     .fillMaxWidth()
                     .statusBarsPadding()
                     .padding(horizontal = 20.dp, vertical = 14.dp),
-                horizontalArrangement = Arrangement.End,
+                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                Text(
+                    text = if (state.bookmarksOnly) "★" else "☆",
+                    color = if (state.bookmarksOnly) colors.textMain else colors.textDim,
+                    fontFamily = LocalFainFontFamily.current,
+                    fontSize = 20.sp,
+                    modifier = Modifier
+                        .clickable(onClickLabel = if (state.bookmarksOnly) strings.allNews else strings.bookmarks) {
+                            viewModel.setBookmarksOnly(!state.bookmarksOnly)
+                        }
+                        .padding(2.dp),
+                )
                 Icon(
                     painter = painterResource(R.drawable.ic_gear),
                     contentDescription = strings.settingsAria,
@@ -351,77 +330,6 @@ fun FeedScreen(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun SwipeableNewsCard(
-    item: NewsItem,
-    strings: Strings,
-    analysisOpen: Boolean,
-    isBookmarked: Boolean,
-    onToggleAnalysis: () -> Unit,
-    onMarkRead: () -> Unit,
-    onToggleBookmark: () -> Unit,
-    onOpenSource: () -> Unit,
-    onShare: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val colors = LocalFainColors.current
-    val dismissState = rememberSwipeToDismissBoxState(
-        positionalThreshold = { distance -> distance * 0.4f },
-    )
-    LaunchedEffect(dismissState.currentValue) {
-        when (dismissState.currentValue) {
-            SwipeToDismissBoxValue.StartToEnd -> {
-                onToggleBookmark()
-                dismissState.reset()
-            }
-            SwipeToDismissBoxValue.EndToStart -> onMarkRead()
-            SwipeToDismissBoxValue.Settled -> Unit
-        }
-    }
-
-    SwipeToDismissBox(
-        state = dismissState,
-        modifier = modifier,
-        backgroundContent = {
-            val target = dismissState.targetValue
-            Box(
-                modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp),
-                contentAlignment = when (dismissState.dismissDirection) {
-                    SwipeToDismissBoxValue.StartToEnd -> Alignment.CenterStart
-                    else -> Alignment.CenterEnd
-                },
-            ) {
-                if (target != SwipeToDismissBoxValue.Settled) {
-                    Text(
-                        text = if (target == SwipeToDismissBoxValue.StartToEnd) {
-                            strings.bookmarkAction
-                        } else {
-                            strings.markReadAction
-                        },
-                        color = colors.textDim,
-                        fontFamily = LocalFainFontFamily.current,
-                        fontSize = 12.sp,
-                        letterSpacing = 1.sp,
-                    )
-                }
-            }
-        },
-    ) {
-        NewsCard(
-            item = item,
-            strings = strings,
-            analysisOpen = analysisOpen,
-            isBookmarked = isBookmarked,
-            onToggleAnalysis = onToggleAnalysis,
-            onMarkRead = onMarkRead,
-            onToggleBookmark = onToggleBookmark,
-            onOpenSource = onOpenSource,
-            onShare = onShare,
-            modifier = Modifier.background(colors.background),
-        )
     }
 }
 

@@ -136,17 +136,15 @@ fun NewsCard(
                     modifier = Modifier.clickable(onClick = onShare),
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (isBookmarked) {
-                        Text(
-                            text = "★",
-                            color = colors.textMain,
-                            fontFamily = LocalFainFontFamily.current,
-                            fontSize = 12.sp,
-                            modifier = Modifier
-                                .clickable(onClickLabel = strings.bookmarkAction, onClick = onToggleBookmark)
-                                .padding(end = 8.dp),
-                        )
-                    }
+                    Text(
+                        text = if (isBookmarked) "★" else "☆",
+                        color = if (isBookmarked) colors.textMain else colors.textDim,
+                        fontFamily = LocalFainFontFamily.current,
+                        fontSize = 13.sp,
+                        modifier = Modifier
+                            .clickable(onClickLabel = strings.bookmarkAction, onClick = onToggleBookmark)
+                            .padding(end = 8.dp),
+                    )
                     Text(
                         text = strings.source,
                         color = colors.textDim,
