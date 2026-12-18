@@ -1,6 +1,7 @@
 package cc.liqs.fain.ui.notifications
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -36,35 +37,52 @@ class NewsNotifier(private val context: Context) {
 
     fun notifyNewItems(items: List<NewsItem>) {
         if (items.isEmpty()) return
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
-            PackageManager.PERMISSION_GRANTED
-        ) {
-            return
-        }
+        if (!canNotify()) return
         ensureChannel()
 
         items.take(MAX_NOTIFICATIONS_PER_SYNC).forEach { item ->
-            val intent = Intent(context, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            }
-            val pendingIntent = PendingIntent.getActivity(
-                context,
-                item.id.hashCode(),
-                intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            notify(
+                id = item.id.hashCode(),
+                title = item.displayTitle,
+                body = item.displaySummary,
             )
-            val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-                .setSmallIcon(R.drawable.fain_logo)
-                .setContentTitle(item.displayTitle)
-                .setContentText(item.displaySummary)
-                .setStyle(NotificationCompat.BigTextStyle().bigText(item.displaySummary))
-                .setContentIntent(pendingIntent)
-                .setAutoCancel(true)
-                .setGroup(GROUP_ID)
-                .build()
-            NotificationManagerCompat.from(context).notify(item.id.hashCode(), notification)
         }
+    }
+
+    /** Уведомление из UnifiedPush-сообщения (контент уже в payload). */
+    fun notifyPush(title: String, body: String) {
+        if (!canNotify()) return
+        ensureChannel()
+        notify(id = title.hashCode(), title = title, body = body)
+    }
+
+    private fun canNotify(): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+
+    // Разрешение проверяется в canNotify() у всех вызывающих.
+    @SuppressLint("MissingPermission")
+    private fun notify(id: Int, title: String, body: String) {
+        val intent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        val pendingIntent = PendingIntent.getActivity(
+            context,
+            id,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.fain_logo)
+            .setContentTitle(title)
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setContentIntent(pendingIntent)
+            .setAutoCancel(true)
+            .setGroup(GROUP_ID)
+            .build()
+        NotificationManagerCompat.from(context).notify(id, notification)
     }
 
     companion object {

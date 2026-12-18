@@ -1,5 +1,12 @@
 package cc.liqs.fain.ui.settings
 
+import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -46,6 +53,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
@@ -58,6 +66,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.core.net.toUri
 import cc.liqs.fain.R
 import cc.liqs.fain.data.model.CustomColorToken
 import cc.liqs.fain.data.model.CustomColors
@@ -67,18 +76,21 @@ import cc.liqs.fain.data.model.FainTheme
 import cc.liqs.fain.data.model.HexColor
 import cc.liqs.fain.data.model.UserSettings
 import cc.liqs.fain.domain.HsvColor
+import cc.liqs.fain.push.PushEndpointStore
 import cc.liqs.fain.ui.components.TermButton
 import cc.liqs.fain.ui.components.TermCombobox
 import cc.liqs.fain.ui.components.TermSlider
 import cc.liqs.fain.ui.i18n.SettingsStrings
 import cc.liqs.fain.ui.theme.LocalFainColors
+import cc.liqs.fain.ui.theme.LocalFainFontFamily
 import cc.liqs.fain.ui.theme.LocalFainStrings
 import cc.liqs.fain.ui.theme.LocalUnscaledDensity
 import cc.liqs.fain.ui.theme.paletteFor
 import cc.liqs.fain.ui.theme.toTokenMap
+import kotlinx.coroutines.delay
+import org.unifiedpush.android.connector.UnifiedPush
 import java.util.Locale
 import kotlin.math.roundToInt
-import cc.liqs.fain.ui.theme.LocalFainFontFamily
 
 private const val WIDE_SCREEN_DP = 1120
 
@@ -142,6 +154,7 @@ fun SettingsScreen(
                             scale = settings.uiScale,
                             onScaleChange = { scale -> settingsViewModel.update { it.copy(uiScale = scale) } },
                         )
+                        PushSettings(strings = sectionStrings)
                         CustomColorsEditor(
                             theme = settings.theme,
                             custom = settings.customColors,
@@ -216,6 +229,114 @@ private fun SettingsSection(
         content()
         HorizontalDivider(color = colors.borderSubtle, modifier = Modifier.padding(top = 8.dp))
     }
+}
+
+/**
+ * UnifiedPush: включение через установленный distributor (Sunup/ntfy),
+ * показ endpoint и регистрация в GitHub-реестре (issue этого репозитория).
+ */
+@Composable
+private fun PushSettings(strings: SettingsStrings) {
+    val context = LocalContext.current
+    val colors = LocalFainColors.current
+    val endpoint by PushEndpointStore.endpoint.collectAsState()
+    var distributor by remember { mutableStateOf(UnifiedPush.getSavedDistributor(context)) }
+    var copied by remember { mutableStateOf(false) }
+
+    LaunchedEffect(context) { PushEndpointStore.refresh(context) }
+    LaunchedEffect(copied) {
+        if (copied) {
+            delay(900)
+            copied = false
+        }
+    }
+
+    Text(
+        text = strings.pushLabel,
+        color = colors.textDim,
+        fontFamily = LocalFainFontFamily.current,
+        fontSize = 12.sp,
+        letterSpacing = 1.5.sp,
+    )
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = distributor ?: strings.pushNoDistributor,
+            color = if (distributor != null) colors.textMain else colors.textDim,
+            fontFamily = LocalFainFontFamily.current,
+            fontSize = 12.sp,
+            modifier = Modifier.weight(1f),
+        )
+        TermButton(text = strings.pushEnable) {
+            val activity = context as? Activity
+            if (activity != null) {
+                UnifiedPush.tryUseCurrentOrDefaultDistributor(activity) { success ->
+                    if (success) {
+                        distributor = UnifiedPush.getSavedDistributor(context)
+                        UnifiedPush.register(context, PushEndpointStore.INSTANCE)
+                    }
+                }
+            }
+        }
+    }
+
+    val currentEndpoint = endpoint
+    if (currentEndpoint != null) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 10.dp)
+                .background(colors.analysisBg)
+                .border(1.dp, colors.borderSubtle)
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+        ) {
+            Text(
+                text = currentEndpoint,
+                color = colors.textMain,
+                fontFamily = LocalFainFontFamily.current,
+                fontSize = 11.sp,
+            )
+        }
+        Row(
+            modifier = Modifier.padding(top = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            TermButton(text = if (copied) strings.pushCopied else strings.pushCopy) {
+                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                clipboard.setPrimaryClip(ClipData.newPlainText("fain endpoint", currentEndpoint))
+                copied = true
+            }
+            TermButton(text = strings.pushRegister) {
+                val issueUrl = "https://github.com/lqsaf/fain-app/issues/new" +
+                    "?title=" + Uri.encode("push-endpoint") +
+                    "&body=" + Uri.encode(currentEndpoint)
+                try {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, issueUrl.toUri()))
+                } catch (_: ActivityNotFoundException) {
+                    // Нечего открывать браузером.
+                }
+            }
+        }
+    } else {
+        Text(
+            text = strings.pushNoEndpoint,
+            color = colors.textDim,
+            fontFamily = LocalFainFontFamily.current,
+            fontSize = 11.sp,
+            modifier = Modifier.padding(top = 10.dp),
+        )
+    }
+
+    Text(
+        text = strings.pushHint,
+        color = colors.textDim,
+        fontFamily = LocalFainFontFamily.current,
+        fontSize = 11.sp,
+        lineHeight = 16.sp,
+        modifier = Modifier.padding(top = 8.dp, bottom = 18.dp),
+    )
 }
 
 /** Живое превью выбранного шрифта в рамке терминального стиля. */
