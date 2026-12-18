@@ -1,0 +1,54 @@
+name: Send news push
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: read
+
+concurrency:
+  group: send-news-push
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Restore push state
+        run: |
+          if git fetch --depth=1 origin push-state 2>/dev/null; then
+            git show FETCH_HEAD:push_state.json > push_state.json || true
+          fi
+
+      - name: Collect endpoints from issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p .push
+          gh api "repos/${{ github.repository }}/issues?state=open&per_page=100" --paginate \
+            --jq '.[] | select(.title | startswith("push-endpoint")) | .body' > .push/endpoints_raw.txt
+          grep -oE 'https://[^[:space:]<>"`]+' .push/endpoints_raw.txt | sort -u > .push/endpoints.txt || true
+          echo "endpoints: $(wc -l < .push/endpoints.txt)"
+
+      - name: Send new news
+        env:
+          ENDPOINTS_FILE: .push/endpoints.txt
+          STATE_FILE: push_state.json
+        run: node .github/scripts/send_push.mjs
+
+      - name: Persist push state
+        run: |
+          if [ ! -f push_state.json ]; then exit 0; fi
+          git checkout -B push-state
+          git add -f push_state.json
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -m "push: state" || exit 0
+          git push origin push-state
