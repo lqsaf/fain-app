@@ -26,7 +26,10 @@ class I18nTest {
                 settings.asciiOn, settings.asciiOff, settings.customColorsLabel,
                 settings.customColorsHint, settings.applyColors, settings.resetColors,
                 settings.savedToast, settings.paletteTitle, settings.pickerDone,
-                settings.pickerClear, settings.pickerHexLabel, strings.time.justNow,
+                settings.pickerClear, settings.pickerHexLabel, settings.pushLabel,
+                settings.pushEnable, settings.pushNoDistributor, settings.pushNoEndpoint,
+                settings.pushCopy, settings.pushCopied, settings.pushRegister, settings.pushHint,
+                strings.time.justNow,
             ).forEach { value ->
                 assertTrue("[$language] пустая строка", value.isNotBlank())
             }

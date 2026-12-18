@@ -1,0 +1,20 @@
+name: Push endpoint
+description: Регистрация UnifiedPush endpoint для уведомлений FAIN
+title: "push-endpoint: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Откройте этот issue, чтобы получать push-уведомления FAIN о новых новостях.
+
+        ⚠️ Endpoint — это capability-ссылка: любой, кто её знает, может отправить уведомление на это устройство. Не публикуйте её в других местах.
+
+        Чтобы отписаться, закройте issue (и отключите push в настройках приложения).
+  - type: input
+    id: endpoint
+    attributes:
+      label: Endpoint
+      description: Скопируйте endpoint из настроек приложения FAIN (раздел «интерфейс» → push).
+      placeholder: https://…
+    validations:
+      required: true

@@ -96,6 +96,10 @@ single-activity) с лентой AI-новостей в терминальном
 | `ui/settings/{SettingsScreen,SettingsViewModel}.kt` | Настройки: несворачиваемые секции, тема, язык, ASCII (только на широких экранах), редактор цветов с HSV-палитрой. |
 | `ui/UpdateChecker.kt`, `ui/UpdateDialog.kt` | Проверка и установка обновлений APK через GitHub Releases; notes из API или atom-фида. |
 | `ui/notifications/NewsNotifier.kt` | Системные уведомления о новых новостях (канал `fain_news`, разрешение POST_NOTIFICATIONS). |
+| `push/{FainPushReceiver,PushEndpointStore}.kt` | UnifiedPush: приём сообщений distributor'а, хранение endpoint, регистрация instance `fain_news`. |
+| `.github/workflows/push-send.yml` | Отправка новых новостей в endpoints каждые 10 минут; реестр — issues, состояние — ветка `push-state`. |
+| `.github/scripts/send_push.mjs` | Логика рассылки: bootstrap, окно свежести 3 дня, до 3 item за прогон, fail-soft по endpoint. |
+| `.github/ISSUE_TEMPLATE/push-endpoint.yml` | Форма self-service регистрации endpoint'а. |
 | `app/src/main/keepRules/rules.keep` | R8-правила (см. инварианты). |
 | `.github/workflows/ci.yml` | Проверки на PR и push в main: тесты, lint, debug и release (R8) сборки. |
 | `.github/workflows/release.yml` | Сборка и публикация релиза по тегу `v*`. |
@@ -174,6 +178,14 @@ single-activity) с лентой AI-новостей в терминальном
    в CHANGELOG.md без синхронной правки workflow и приложения.
 10. **Формат news.json** (см. выше) сохраняется: поля, id, url, даты.
     Конвейер веб-репозитория не дублируется и не ломается.
+11. **Контракт push-рассылки.** Реестр подписок — открытые issues с
+    заголовком на `push-endpoint`; workflow извлекает из тела только
+    `https://`-ссылки. Payload: `{"version":1,"id","title","body"}` —
+    его читает `FainPushReceiver`; меняйте формат только синхронно
+    в приложении и скрипте. Состояние — `push_state.json` на ветке
+    `push-state` (main защищён). Первый запуск только помечает ленту,
+    повторов неудачных доставок нет, окно свежести 3 дня защищает
+    от спама при потере состояния.
 
 ## Релизный процесс
 
@@ -212,9 +224,14 @@ keystore, `local.properties` и содержимое секретов.
 - Масштаб интерфейса (80–140%) реализован переопределением `LocalDensity`
   внутри `FainTheme`: масштабируются и dp-размеры, и текст. Это влияет на
   все экраны и диалоги; при проверке смотрите крайние значения.
-- Уведомления о новых новостях работают только пока приложение открыто
-  (опрос ленты привязан к RESUMED) и только с разрешением POST_NOTIFICATIONS
-  на Android 13+; не более 3 уведомлений за один опрос.
+- Локальные уведомления из опроса ленты работают только пока приложение
+  открыто (опрос привязан к RESUMED) и только с разрешением
+  POST_NOTIFICATIONS на Android 13+; не более 3 уведомлений за опрос.
+- UnifiedPush-уведомления требуют установленного distributor'а (Sunup,
+  ntfy …) и разрешения на уведомления. Endpoint публикуется в открытом
+  issue: это capability-ссылка, любой знающий её может слать уведомления
+  на устройство. Рассылка идёт раз в 10 минут, при недоступном endpoint
+  повторов нет, отписка — закрытие issue.
 - Шрифт: только системные generic-семейства (моно/системный/с засечками/
   рукописный), свои шрифты в APK не встроены. ASCII-волны и прогресс-бар
   загрузки намеренно остаются моноширинными (сетка символов), остальной UI

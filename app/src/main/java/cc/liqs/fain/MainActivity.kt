@@ -21,6 +21,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import cc.liqs.fain.ui.UpdateChecker
 import cc.liqs.fain.ui.UpdateDialog
 import cc.liqs.fain.ui.UpdateInfo
+import cc.liqs.fain.push.PushEndpointStore
 import cc.liqs.fain.ui.notifications.NewsNotifier
 import cc.liqs.fain.ui.settings.SettingsViewModel
 import cc.liqs.fain.ui.theme.FainTheme
@@ -37,6 +38,7 @@ class MainActivity : ComponentActivity() {
         val services = FainServices(this)
 
         NewsNotifier(applicationContext).ensureChannel()
+        PushEndpointStore.refresh(applicationContext)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {

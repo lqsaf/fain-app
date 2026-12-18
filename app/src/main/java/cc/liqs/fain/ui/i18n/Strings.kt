@@ -37,6 +37,14 @@ data class SettingsStrings(
     val pickerDone: String,
     val pickerClear: String,
     val pickerHexLabel: String,
+    val pushLabel: String,
+    val pushEnable: String,
+    val pushNoDistributor: String,
+    val pushNoEndpoint: String,
+    val pushCopy: String,
+    val pushCopied: String,
+    val pushRegister: String,
+    val pushHint: String,
 )
 
 data class Strings(
@@ -140,6 +148,14 @@ private val RU = Strings(
         pickerDone = "готово",
         pickerClear = "очистить",
         pickerHexLabel = "// hex",
+        pushLabel = "// push-уведомления (unifiedpush)",
+        pushEnable = "включить",
+        pushNoDistributor = "distributor не найден",
+        pushNoEndpoint = "endpoint ещё не получен",
+        pushCopy = "скопировать",
+        pushCopied = "скопировано",
+        pushRegister = "зарегистрировать в реестре",
+        pushHint = "Нужен Sunup (или другой distributor UnifiedPush). Endpoint публикуется как issue в GitHub-репозитории; закройте issue, чтобы отписаться.",
     ),
 )
 
@@ -213,6 +229,14 @@ private val EN = Strings(
         pickerDone = "done",
         pickerClear = "clear",
         pickerHexLabel = "// hex",
+        pushLabel = "// push notifications (unifiedpush)",
+        pushEnable = "enable",
+        pushNoDistributor = "distributor not found",
+        pushNoEndpoint = "endpoint not received yet",
+        pushCopy = "copy",
+        pushCopied = "copied",
+        pushRegister = "register in registry",
+        pushHint = "Install Sunup (or another UnifiedPush distributor). The endpoint is published as a GitHub issue; close the issue to unsubscribe.",
     ),
 )
 
@@ -286,5 +310,13 @@ private val ZH = Strings(
         pickerDone = "完成",
         pickerClear = "清除",
         pickerHexLabel = "// hex",
+        pushLabel = "// push 通知 (unifiedpush)",
+        pushEnable = "启用",
+        pushNoDistributor = "未找到 distributor",
+        pushNoEndpoint = "尚未收到 endpoint",
+        pushCopy = "复制",
+        pushCopied = "已复制",
+        pushRegister = "在注册表中登记",
+        pushHint = "请安装 Sunup 或其他 UnifiedPush distributor。Endpoint 将以 GitHub issue 形式发布；关闭 issue 即可退订。",
     ),
 )
