@@ -147,13 +147,6 @@ fun <T> TermCombobox(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = if (isSelected) "›" else " ",
-                            color = colors.textMain,
-                            fontFamily = LocalFainFontFamily.current,
-                            fontSize = 13.sp,
-                            modifier = Modifier.width(14.dp),
-                        )
-                        Text(
                             text = text,
                             color = if (isSelected) colors.textMain else colors.textMuted,
                             fontFamily = LocalFainFontFamily.current,
