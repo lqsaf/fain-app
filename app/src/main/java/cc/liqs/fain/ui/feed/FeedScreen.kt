@@ -311,16 +311,15 @@ fun FeedScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = if (state.bookmarksOnly) "★" else "☆",
-                    color = if (state.bookmarksOnly) colors.textMain else colors.textDim,
-                    fontFamily = LocalFainFontFamily.current,
-                    fontSize = 20.sp,
+                Icon(
+                    painter = painterResource(
+                        if (state.bookmarksOnly) R.drawable.ic_bookmark_filled else R.drawable.ic_bookmark_outline
+                    ),
+                    contentDescription = if (state.bookmarksOnly) strings.allNews else strings.bookmarks,
+                    tint = if (state.bookmarksOnly) colors.textMain else colors.textDim,
                     modifier = Modifier
-                        .clickable(onClickLabel = if (state.bookmarksOnly) strings.allNews else strings.bookmarks) {
-                            viewModel.setBookmarksOnly(!state.bookmarksOnly)
-                        }
-                        .padding(2.dp),
+                        .size(24.dp)
+                        .clickable { viewModel.setBookmarksOnly(!state.bookmarksOnly) },
                 )
                 Icon(
                     painter = painterResource(R.drawable.ic_gear),
@@ -335,9 +334,9 @@ fun FeedScreen(
 
 private fun newItemsText(count: Int, strings: Strings, language: FainLanguage): String =
     when (language) {
-        FainLanguage.RU -> "↑ $count ${RelativeTime.pluralRu(count, strings.newItemsForms)}"
-        FainLanguage.ZH -> "↑ $count${strings.newItemsForms.first()}"
-        FainLanguage.EN -> "↑ $count ${strings.newItemsForms.first()}"
+        FainLanguage.RU -> "$count ${RelativeTime.pluralRu(count, strings.newItemsForms)}"
+        FainLanguage.ZH -> "$count${strings.newItemsForms.first()}"
+        FainLanguage.EN -> "$count ${strings.newItemsForms.first()}"
     }
 
 private const val GITHUB_URL = "https://github.com/free-autonomy-harness/fain"

@@ -191,14 +191,27 @@ fun SettingsScreen(
                 .padding(horizontal = 20.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = sectionStrings.backToFeed,
-                color = colors.textDim,
-                fontFamily = LocalFainFontFamily.current,
-                fontSize = 13.sp,
-                letterSpacing = 1.sp,
-                modifier = Modifier.clickable(onClick = onBack).padding(4.dp),
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .clickable(onClick = onBack)
+                    .padding(4.dp),
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_arrow_back),
+                    contentDescription = null,
+                    tint = colors.textDim,
+                    modifier = Modifier.size(16.dp),
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = sectionStrings.backToFeed,
+                    color = colors.textDim,
+                    fontFamily = LocalFainFontFamily.current,
+                    fontSize = 13.sp,
+                    letterSpacing = 1.sp,
+                )
+            }
             Box(Modifier.weight(1f))
             Icon(
                 painter = painterResource(R.drawable.ic_gear),
@@ -352,7 +365,7 @@ private fun FontPreview() {
             .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
         Text(
-            text = "fain · free ai news · 0123456789",
+            text = "fain free ai news 0123456789",
             color = colors.textMain,
             fontFamily = LocalFainFontFamily.current,
             fontSize = 14.sp,

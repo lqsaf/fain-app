@@ -13,18 +13,22 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import cc.liqs.fain.R
 import cc.liqs.fain.data.model.NewsItem
 import cc.liqs.fain.ui.i18n.Strings
 import cc.liqs.fain.ui.theme.LocalFainColors
@@ -136,13 +140,15 @@ fun NewsCard(
                     modifier = Modifier.clickable(onClick = onShare),
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = if (isBookmarked) "★" else "☆",
-                        color = if (isBookmarked) colors.textMain else colors.textDim,
-                        fontFamily = LocalFainFontFamily.current,
-                        fontSize = 13.sp,
+                    Icon(
+                        painter = painterResource(
+                            if (isBookmarked) R.drawable.ic_bookmark_filled else R.drawable.ic_bookmark_outline
+                        ),
+                        contentDescription = strings.bookmarkAction,
+                        tint = if (isBookmarked) colors.textMain else colors.textDim,
                         modifier = Modifier
-                            .clickable(onClickLabel = strings.bookmarkAction, onClick = onToggleBookmark)
+                            .size(16.dp)
+                            .clickable(onClick = onToggleBookmark)
                             .padding(end = 8.dp),
                     )
                     Text(

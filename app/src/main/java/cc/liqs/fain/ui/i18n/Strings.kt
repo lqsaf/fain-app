@@ -108,7 +108,7 @@ private val RU = Strings(
     markReadAction = "прочитано",
     bookmarkAction = "закладка",
     share = "поделиться",
-    newItemsForms = listOf("новая", "новые", "новых"),
+    newItemsForms = listOf("новая новость", "новые новости", "новых новостей"),
     buckets = mapOf(
         TimeBuckets.Bucket.TODAY to "сегодня",
         TimeBuckets.Bucket.YESTERDAY to "вчера",
@@ -121,7 +121,7 @@ private val RU = Strings(
     ),
     settings = SettingsStrings(
         title = "настройки — fain",
-        backToFeed = "← назад",
+        backToFeed = "назад",
         langLabel = "// язык",
         themeLabel = "// тема оформления",
         interfaceSection = "интерфейс",
@@ -209,7 +209,7 @@ private val EN = Strings(
     ),
     settings = SettingsStrings(
         title = "settings — fain",
-        backToFeed = "← back",
+        backToFeed = "back",
         langLabel = "// language",
         themeLabel = "// color theme",
         interfaceSection = "interface",
@@ -297,7 +297,7 @@ private val ZH = Strings(
     ),
     settings = SettingsStrings(
         title = "设置 — fain",
-        backToFeed = "← 返回",
+        backToFeed = "返回",
         langLabel = "// 语言 / language",
         themeLabel = "// 界面主题",
         interfaceSection = "界面",
