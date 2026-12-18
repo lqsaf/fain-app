@@ -43,7 +43,8 @@ class MainActivity : ComponentActivity() {
         pendingNewsId.value = intent?.getStringExtra(EXTRA_NEWS_ID)
         val services = FainServices(this)
 
-        NewsNotifier(applicationContext).ensureChannel()
+        val notifier = NewsNotifier(applicationContext)
+        notifier.ensureChannels()
         PushEndpointStore.refresh(applicationContext)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
@@ -72,7 +73,10 @@ class MainActivity : ComponentActivity() {
                 var updateInfo by remember { mutableStateOf<UpdateInfo?>(null) }
 
                 LaunchedEffect(Unit) {
-                    UpdateChecker.checkForUpdates(currentVersion)?.let { updateInfo = it }
+                    UpdateChecker.checkForUpdates(currentVersion)?.let { update ->
+                        updateInfo = update
+                        notifier.notifyAppUpdate(update.latestVersion)
+                    }
                 }
 
                 val deepLinkId by pendingNewsId.collectAsState()

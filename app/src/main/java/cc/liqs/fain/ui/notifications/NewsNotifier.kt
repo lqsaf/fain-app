@@ -12,6 +12,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.core.content.edit
 import cc.liqs.fain.MainActivity
 import cc.liqs.fain.R
 import cc.liqs.fain.data.model.NewsItem
@@ -22,23 +23,58 @@ import cc.liqs.fain.data.model.NewsItem
  */
 class NewsNotifier(private val context: Context) {
 
-    fun ensureChannel() {
+    fun ensureChannels() {
+        ensureChannel(CHANNEL_ID, CHANNEL_NAME, CHANNEL_DESCRIPTION)
+        ensureChannel(UPDATE_CHANNEL_ID, UPDATE_CHANNEL_NAME, UPDATE_CHANNEL_DESCRIPTION)
+    }
+
+    private fun ensureChannel(id: String, name: String, description: String) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
-        if (manager.getNotificationChannel(CHANNEL_ID) != null) return
+        if (manager.getNotificationChannel(id) != null) return
         manager.createNotificationChannel(
-            NotificationChannel(
-                CHANNEL_ID,
-                CHANNEL_NAME,
-                NotificationManager.IMPORTANCE_DEFAULT,
-            ).apply { description = CHANNEL_DESCRIPTION }
+            NotificationChannel(id, name, NotificationManager.IMPORTANCE_DEFAULT)
+                .apply { this.description = description }
         )
+    }
+
+    /**
+     * Уведомление о доступном обновлении приложения. Один раз на версию:
+     * повторно закрытое уведомление не всплывает до следующей версии.
+     */
+    // Разрешение проверяется в canNotify().
+    @SuppressLint("MissingPermission")
+    fun notifyAppUpdate(version: String) {
+        if (!canNotify()) return
+        ensureChannel(UPDATE_CHANNEL_ID, UPDATE_CHANNEL_NAME, UPDATE_CHANNEL_DESCRIPTION)
+
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        if (prefs.getString(KEY_LAST_UPDATE_NOTIFIED, null) == version) return
+
+        val intent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        val pendingIntent = PendingIntent.getActivity(
+            context,
+            UPDATE_NOTIFICATION_ID,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val notification = NotificationCompat.Builder(context, UPDATE_CHANNEL_ID)
+            .setSmallIcon(R.drawable.fain_logo)
+            .setContentTitle("доступно обновление fain $version")
+            .setContentText("нажмите, чтобы открыть приложение и обновиться")
+            .setContentIntent(pendingIntent)
+            .setAutoCancel(true)
+            .build()
+        NotificationManagerCompat.from(context).notify(UPDATE_NOTIFICATION_ID, notification)
+        prefs.edit { putString(KEY_LAST_UPDATE_NOTIFIED, version) }
     }
 
     fun notifyNewItems(items: List<NewsItem>) {
         if (items.isEmpty()) return
         if (!canNotify()) return
-        ensureChannel()
+        ensureChannel(CHANNEL_ID, CHANNEL_NAME, CHANNEL_DESCRIPTION)
 
         items.take(MAX_NOTIFICATIONS_PER_SYNC).forEach { item ->
             notify(
@@ -53,7 +89,7 @@ class NewsNotifier(private val context: Context) {
     /** Уведомление из UnifiedPush-сообщения (контент уже в payload). */
     fun notifyPush(title: String, body: String, newsId: String? = null) {
         if (!canNotify()) return
-        ensureChannel()
+        ensureChannel(CHANNEL_ID, CHANNEL_NAME, CHANNEL_DESCRIPTION)
         notify(id = newsId?.hashCode() ?: title.hashCode(), title = title, body = body, newsId = newsId)
     }
 
@@ -89,9 +125,15 @@ class NewsNotifier(private val context: Context) {
 
     companion object {
         const val CHANNEL_ID = "fain_news"
+        const val UPDATE_CHANNEL_ID = "fain_updates"
         private const val CHANNEL_NAME = "Новости fain"
         private const val CHANNEL_DESCRIPTION = "Уведомления о новых новостях в ленте"
+        private const val UPDATE_CHANNEL_NAME = "Обновления fain"
+        private const val UPDATE_CHANNEL_DESCRIPTION = "Уведомления о новых версиях приложения"
         private const val GROUP_ID = "fain_news_group"
         private const val MAX_NOTIFICATIONS_PER_SYNC = 3
+        private const val PREFS_NAME = "fain_notifications"
+        private const val KEY_LAST_UPDATE_NOTIFIED = "last_update_notified"
+        private const val UPDATE_NOTIFICATION_ID = 1
     }
 }

@@ -96,7 +96,7 @@ single-activity) с лентой AI-новостей в терминальном
 | `ui/feed/{FeedScreen,FeedViewModel}.kt` | Лента и её состояние (кэш → сеть → merge) + тихий опрос раз в 10 секунд, плашка «к новым», закладки (кнопка в топбаре слева + иконка закладки на карточке), share и deep link. |
 | `ui/settings/{SettingsScreen,SettingsViewModel}.kt` | Настройки: несворачиваемые секции, тема, язык, ASCII (только на широких экранах), редактор цветов с HSV-палитрой. |
 | `ui/UpdateChecker.kt`, `ui/UpdateDialog.kt` | Проверка и установка обновлений APK через GitHub Releases; notes из API или atom-фида. |
-| `ui/notifications/NewsNotifier.kt` | Системные уведомления о новых новостях (канал `fain_news`, разрешение POST_NOTIFICATIONS). |
+| `ui/notifications/NewsNotifier.kt` | Системные уведомления: новости (канал `fain_news`), обновления приложения (канал `fain_updates`, один раз на версию). Разрешение POST_NOTIFICATIONS. |
 | `push/{FainPushReceiver,PushEndpointStore}.kt` | UnifiedPush: приём сообщений distributor'а, хранение endpoint, регистрация instance `fain_news`. |
 | `.github/workflows/push-send.yml` | Отправка новых новостей в endpoints каждые 10 минут; реестр — issues, состояние — ветка `push-state`. |
 | `.github/scripts/send_push.mjs` | Логика рассылки: bootstrap, окно свежести 3 дня, до 3 item за прогон, fail-soft по endpoint. |
