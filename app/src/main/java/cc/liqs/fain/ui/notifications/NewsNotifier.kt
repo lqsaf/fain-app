@@ -45,15 +45,16 @@ class NewsNotifier(private val context: Context) {
                 id = item.id.hashCode(),
                 title = item.displayTitle,
                 body = item.displaySummary,
+                newsId = item.id,
             )
         }
     }
 
     /** Уведомление из UnifiedPush-сообщения (контент уже в payload). */
-    fun notifyPush(title: String, body: String) {
+    fun notifyPush(title: String, body: String, newsId: String? = null) {
         if (!canNotify()) return
         ensureChannel()
-        notify(id = title.hashCode(), title = title, body = body)
+        notify(id = newsId?.hashCode() ?: title.hashCode(), title = title, body = body, newsId = newsId)
     }
 
     private fun canNotify(): Boolean =
@@ -63,9 +64,10 @@ class NewsNotifier(private val context: Context) {
 
     // Разрешение проверяется в canNotify() у всех вызывающих.
     @SuppressLint("MissingPermission")
-    private fun notify(id: Int, title: String, body: String) {
+    private fun notify(id: Int, title: String, body: String, newsId: String? = null) {
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            if (newsId != null) putExtra(MainActivity.EXTRA_NEWS_ID, newsId)
         }
         val pendingIntent = PendingIntent.getActivity(
             context,

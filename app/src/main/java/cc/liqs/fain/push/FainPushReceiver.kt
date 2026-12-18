@@ -29,7 +29,8 @@ class FainPushReceiver : MessagingReceiver() {
 
         val title = payload.optString("title").takeIf { it.isNotBlank() } ?: return
         val body = payload.optString("body")
-        NewsNotifier(context.applicationContext).notifyPush(title = title, body = body)
+        val newsId = payload.optString("id").takeIf { it.isNotBlank() }
+        NewsNotifier(context.applicationContext).notifyPush(title = title, body = body, newsId = newsId)
     }
 
     override fun onRegistrationFailed(context: Context, reason: FailedReason, instance: String) {

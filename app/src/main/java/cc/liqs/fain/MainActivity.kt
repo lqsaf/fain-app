@@ -1,6 +1,7 @@
 package cc.liqs.fain
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color as AndroidColor
 import android.os.Build
@@ -26,15 +27,20 @@ import cc.liqs.fain.ui.notifications.NewsNotifier
 import cc.liqs.fain.ui.settings.SettingsViewModel
 import cc.liqs.fain.ui.theme.FainTheme
 import cc.liqs.fain.ui.theme.LocalFainColors
+import kotlinx.coroutines.flow.MutableStateFlow
 
 class MainActivity : ComponentActivity() {
 
     private val notificationPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { /* отказ: уведомления тихо пропускаются */ }
 
+    /** id новости из уведомления; после обработки очищается. */
+    private val pendingNewsId = MutableStateFlow<String?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        pendingNewsId.value = intent?.getStringExtra(EXTRA_NEWS_ID)
         val services = FainServices(this)
 
         NewsNotifier(applicationContext).ensureChannel()
@@ -69,7 +75,13 @@ class MainActivity : ComponentActivity() {
                     UpdateChecker.checkForUpdates(currentVersion)?.let { updateInfo = it }
                 }
 
-                FainApp(services = services, settingsViewModel = settingsViewModel)
+                val deepLinkId by pendingNewsId.collectAsState()
+                FainApp(
+                    services = services,
+                    settingsViewModel = settingsViewModel,
+                    deepLinkId = deepLinkId,
+                    onDeepLinkConsumed = { pendingNewsId.value = null },
+                )
 
                 updateInfo?.let { info ->
                     UpdateDialog(
@@ -82,5 +94,15 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        pendingNewsId.value = intent.getStringExtra(EXTRA_NEWS_ID)
+    }
+
+    companion object {
+        const val EXTRA_NEWS_ID = "news_id"
     }
 }

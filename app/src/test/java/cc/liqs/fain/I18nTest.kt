@@ -20,7 +20,9 @@ class I18nTest {
             listOf(
                 strings.feedTitle, strings.settingsAria, strings.syncing, strings.allRead,
                 strings.emptyFeed, strings.updated, strings.aiAnalysis, strings.analysisUnavailable,
-                strings.clickToMarkRead, strings.source, settings.title, settings.backToFeed,
+                strings.clickToMarkRead, strings.source, strings.allNews, strings.bookmarks,
+                strings.noBookmarks, strings.markReadAction, strings.bookmarkAction, strings.share,
+                settings.title, settings.backToFeed,
                 settings.langLabel, settings.themeLabel, settings.interfaceSection,
                 settings.languageSection, settings.asciiLabel, settings.uiScaleLabel, settings.fontLabel,
                 settings.asciiOn, settings.asciiOff, settings.customColorsLabel,
@@ -47,6 +49,7 @@ class I18nTest {
             CustomColorToken.entries.forEach { token ->
                 assertTrue("[$language] нет подписи цвета $token", settings.colorLabels[token]?.isNotBlank() == true)
             }
+            assertTrue(strings.newItemsForms.isNotEmpty())
             assertTrue(strings.time.minutes.isNotEmpty())
             assertTrue(strings.time.hours.isNotEmpty())
             assertTrue(strings.time.days.isNotEmpty())

@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import cc.liqs.fain.data.NewsRepository
+import cc.liqs.fain.data.local.BookmarksRepository
 import cc.liqs.fain.data.local.NewsCacheRepository
 import cc.liqs.fain.data.local.ReadIdsRepository
 import cc.liqs.fain.data.model.CachedFeed
@@ -59,6 +60,15 @@ class FeedScreenTest {
         }
     }
 
+    private class MemoryBookmarks : BookmarksRepository {
+        private var ids = emptySet<String>()
+        override fun load(): Set<String> = ids
+        override fun toggle(id: String): Set<String> {
+            ids = if (id in ids) ids - id else ids + id
+            return ids
+        }
+    }
+
     private fun setFeed(
         cachedItems: List<cc.liqs.fain.data.model.NewsItem> = emptyList(),
         onOpenSettings: () -> Unit = {},
@@ -69,7 +79,7 @@ class FeedScreenTest {
             cache = MemoryCache(CachedFeed(updatedAt = "2026-12-14T11:00:00.000Z", items = cachedItems)),
             readIds = readIds,
         )
-        val viewModel = FeedViewModel(repository)
+        val viewModel = FeedViewModel(repository, MemoryBookmarks())
         composeRule.setContent {
             FainTheme(settings = UserSettings(language = FainLanguage.RU)) {
                 FeedScreen(
