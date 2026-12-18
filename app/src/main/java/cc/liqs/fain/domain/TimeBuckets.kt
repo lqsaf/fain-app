@@ -23,21 +23,26 @@ object TimeBuckets {
         }
     }
 
+    /** Группировка в фиксированном порядке бакетов (без фильтрации). */
+    fun group(
+        items: List<cc.liqs.fain.data.model.NewsItem>,
+        now: Long,
+    ): List<Pair<Bucket, List<cc.liqs.fain.data.model.NewsItem>>> {
+        val grouped = LinkedHashMap<Bucket, MutableList<cc.liqs.fain.data.model.NewsItem>>()
+        items.forEach { item ->
+            val ts = item.publishedAtMillis ?: return@forEach
+            grouped.getOrPut(bucketOf(ts, now)) { mutableListOf() }.add(item)
+        }
+        return Bucket.entries.mapNotNull { bucket ->
+            grouped[bucket]?.let { bucket to it.toList() }
+        }
+    }
+
     /** Только непрочитанные, сгруппированные в фиксированном порядке бакетов. */
     fun groupUnread(
         items: List<cc.liqs.fain.data.model.NewsItem>,
         readIds: Map<String, Long>,
         now: Long,
-    ): List<Pair<Bucket, List<cc.liqs.fain.data.model.NewsItem>>> {
-        val grouped = LinkedHashMap<Bucket, MutableList<cc.liqs.fain.data.model.NewsItem>>()
-        items.asSequence()
-            .filter { !readIds.containsKey(it.id) }
-            .forEach { item ->
-                val ts = item.publishedAtMillis ?: return@forEach
-                grouped.getOrPut(bucketOf(ts, now)) { mutableListOf() }.add(item)
-            }
-        return Bucket.entries.mapNotNull { bucket ->
-            grouped[bucket]?.let { bucket to it.toList() }
-        }
-    }
+    ): List<Pair<Bucket, List<cc.liqs.fain.data.model.NewsItem>>> =
+        group(items.filter { !readIds.containsKey(it.id) }, now)
 }

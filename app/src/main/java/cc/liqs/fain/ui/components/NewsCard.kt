@@ -39,9 +39,12 @@ fun NewsCard(
     item: NewsItem,
     strings: Strings,
     analysisOpen: Boolean,
+    isBookmarked: Boolean,
     onToggleAnalysis: () -> Unit,
     onMarkRead: () -> Unit,
+    onToggleBookmark: () -> Unit,
     onOpenSource: () -> Unit,
+    onShare: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalFainColors.current
@@ -121,17 +124,38 @@ fun NewsCard(
 
             Row(
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
-                horizontalArrangement = Arrangement.End,
+                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = strings.source,
+                    text = strings.share,
                     color = colors.textDim,
                     fontFamily = LocalFainFontFamily.current,
                     fontSize = 11.sp,
                     letterSpacing = 0.5.sp,
-                    modifier = Modifier.clickable(onClick = onOpenSource),
+                    modifier = Modifier.clickable(onClick = onShare),
                 )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (isBookmarked) {
+                        Text(
+                            text = "★",
+                            color = colors.textMain,
+                            fontFamily = LocalFainFontFamily.current,
+                            fontSize = 12.sp,
+                            modifier = Modifier
+                                .clickable(onClickLabel = strings.bookmarkAction, onClick = onToggleBookmark)
+                                .padding(end = 8.dp),
+                        )
+                    }
+                    Text(
+                        text = strings.source,
+                        color = colors.textDim,
+                        fontFamily = LocalFainFontFamily.current,
+                        fontSize = 11.sp,
+                        letterSpacing = 0.5.sp,
+                        modifier = Modifier.clickable(onClick = onOpenSource),
+                    )
+                }
             }
         }
         HorizontalDivider(color = colors.borderSubtle)

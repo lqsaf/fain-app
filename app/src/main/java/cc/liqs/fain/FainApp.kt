@@ -27,10 +27,14 @@ fun FainApp(
     services: FainServices,
     settingsViewModel: SettingsViewModel,
     modifier: Modifier = Modifier,
+    deepLinkId: String? = null,
+    onDeepLinkConsumed: () -> Unit = {},
 ) {
     var screen by rememberSaveable { mutableStateOf(FainScreen.FEED) }
     val settings by settingsViewModel.settings.collectAsState()
-    val feedViewModel: FeedViewModel = viewModel(factory = FeedViewModel.factory(services.repository))
+    val feedViewModel: FeedViewModel = viewModel(
+        factory = FeedViewModel.factory(services.repository, services.bookmarksStore)
+    )
 
     BackHandler(enabled = screen == FainScreen.SETTINGS) {
         screen = FainScreen.FEED
@@ -42,6 +46,8 @@ fun FainApp(
                 viewModel = feedViewModel,
                 settings = settings,
                 onOpenSettings = { screen = FainScreen.SETTINGS },
+                deepLinkId = deepLinkId,
+                onDeepLinkConsumed = onDeepLinkConsumed,
             )
             FainScreen.SETTINGS -> SettingsScreen(
                 settingsViewModel = settingsViewModel,

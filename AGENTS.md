@@ -79,6 +79,7 @@ single-activity) с лентой AI-новостей в терминальном
 | `data/model/UserSettings.kt` | `UserSettings`, `FainTheme`, `FainLanguage`, `CustomColors`, `HexColor`. |
 | `data/local/SettingsStore.kt` | SharedPreferences: тема, язык, шрифт, ASCII, масштаб интерфейса, пользовательские цвета. |
 | `data/local/ReadIdsStore.kt` | Прочитанные id с TTL 30 дней. |
+| `data/local/BookmarksStore.kt` | Закладки (id в SharedPreferences, без TTL). |
 | `data/local/NewsCacheStore.kt` | JSON-файл кэша ленты в `filesDir` (atomic write). |
 | `data/remote/NewsApi.kt` | `HttpURLConnection`: GET news.json, таймауты, ручные редиректы. |
 | `data/NewsRepository.kt` | Кэш + сеть + слияние + `Result`, без исключений наружу. |
@@ -88,11 +89,11 @@ single-activity) с лентой AI-новостей в терминальном
 | `domain/RelativeTime.kt` | Относительное время + русская плюрализация. |
 | `domain/AsciiWaves.kt` | Математика боковых ASCII-синусоид (чистая, тестируемая). |
 | `domain/IsoTime.kt` | ISO-8601 → millis без java.time (minSdk 24), строгий разбор. |
-| `domain/HsvColor.kt`, `domain/SliderMath.kt`, `domain/NewItems.kt` | Чистая математика палитры, привязки ползунков и отбора новых новостей (всё покрыто unit-тестами). |
+| `domain/HsvColor.kt`, `domain/SliderMath.kt`, `domain/NewItems.kt`, `domain/FeedView.kt` | Чистая математика палитры, ползунков, отбора новых новостей, фильтров ленты и индексов для deep link (покрыто unit-тестами). |
 | `ui/i18n/Strings.kt` | Полные словари ru/en/zh (порт `I18N` из веба). |
 | `ui/theme/{Color,Theme,Type}.kt` | 4 палитры по 11 токенов, `FainTheme` (CompositionLocals: цвета, строки, шрифт `LocalFainFontFamily`, масштаб через `LocalDensity`), типографика от выбранного шрифта. |
 | `ui/components/…` | `TermButton`, `TermCombobox` (стилизованное меню), `StatusLine`, `NewsCard`, `FeedHeader/Footer`, `AsciiWavesOverlay`. |
-| `ui/feed/{FeedScreen,FeedViewModel}.kt` | Лента и её состояние (кэш → сеть → merge) + тихий опрос раз в 10 секунд, пока экран активен. |
+| `ui/feed/{FeedScreen,FeedViewModel}.kt` | Лента и её состояние (кэш → сеть → merge) + тихий опрос раз в 10 секунд, плашка «к новым», закладки/фильтр, свайпы, share и deep link. |
 | `ui/settings/{SettingsScreen,SettingsViewModel}.kt` | Настройки: несворачиваемые секции, тема, язык, ASCII (только на широких экранах), редактор цветов с HSV-палитрой. |
 | `ui/UpdateChecker.kt`, `ui/UpdateDialog.kt` | Проверка и установка обновлений APK через GitHub Releases; notes из API или atom-фида. |
 | `ui/notifications/NewsNotifier.kt` | Системные уведомления о новых новостях (канал `fain_news`, разрешение POST_NOTIFICATIONS). |
@@ -218,7 +219,13 @@ keystore, `local.properties` и содержимое секретов.
   не сохраняется.
 - Лента обновляется автоопросом раз в 10 секунд, только пока экран в
   состоянии RESUMED (`repeatOnLifecycle`), без индикаторов и без ошибок
-  в UI: неудачный опрос тихо игнорируется, показывается кэш.
+  в UI: неудачный опрос тихо игнорируется, показывается кэш. Новые item
+  не вставляются в список сами: они копятся в `pendingItems` до нажатия
+  плашки «↑ N новых» (чтобы список не дёргался под пальцем при чтении).
+- Deep link из уведомления открывает новость по `EXTRA_NEWS_ID`
+  (MainActivity, `launchMode=singleTop`): раскрывает анализ и скроллит.
+  Если новость уже прочитана/удалена, ссылка просто открывает ленту.
+- Свайпы: влево — прочитано, вправо — закладка (жест проверяется только на устройстве).
 - Индикатора pull-to-refresh больше нет (удалён в v1.1.0): не возвращайте
   его без явной задачи.
 - Масштаб интерфейса (80–140%) реализован переопределением `LocalDensity`
